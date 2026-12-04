@@ -10,6 +10,8 @@ import { lazy, Suspense } from 'react';
 import type { CSSProperties } from 'react';
 import { useT } from '../../i18n';
 import { useViewModeStore } from '../../store/viewModeStore';
+import { useProjectStore } from '../../store/projectStore';
+import { Icon } from '../ui/Icon';
 import { BreadboardCanvas } from './BreadboardCanvas';
 import { ViewModeToggle } from '../Breadboard3D/ViewModeToggle';
 
@@ -20,24 +22,43 @@ const Canvas3D = lazy(async () => {
 
 export function BreadboardHost() {
   const mode = useViewModeStore((s) => s.mode);
+  const chip = useProjectStore((s) => s.netlist.chip);
+  const partCount = useProjectStore((s) => s.netlist.peripherals.length);
+  const wireCount = useProjectStore((s) => s.netlist.wires.length);
   const t = useT();
   return (
-    <div style={host}>
-      {mode === '2d' ? (
-        <BreadboardCanvas />
-      ) : (
-        <Suspense
-          fallback={
-            <div style={loading} className="flex items-center justify-center text-xs text-bb-muted">
-              {t('canvas3d.loading')}
-            </div>
-          }
-        >
-          <Canvas3D />
-        </Suspense>
-      )}
-      <ViewModeToggle />
-    </div>
+    <section style={host} className="bg-white">
+      <header className="flex h-11 shrink-0 items-center gap-3 border-b border-bb-line bg-white px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-bb-primary">
+            <Icon name="grid" size={13} />
+          </span>
+          <h1 className="m-0 whitespace-nowrap text-xs font-semibold tracking-tight text-slate-700">{t('workspace.title')}</h1>
+          <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase text-slate-500">{chip}</span>
+        </div>
+        <div className="flex min-w-0 items-center gap-2 text-[10px] text-bb-muted">
+          <span className="whitespace-nowrap">{t('workspace.parts', { count: partCount })}</span>
+          <span className="h-0.5 w-0.5 rounded-full bg-slate-300" />
+          <span className="whitespace-nowrap">{t('workspace.wires', { count: wireCount })}</span>
+        </div>
+        <div className="ml-auto"><ViewModeToggle /></div>
+      </header>
+      <div className="canvas-stage">
+        {mode === '2d' ? (
+          <BreadboardCanvas />
+        ) : (
+          <Suspense
+            fallback={
+              <div style={loading} className="flex h-full items-center justify-center text-xs text-bb-muted">
+                {t('canvas3d.loading')}
+              </div>
+            }
+          >
+            <Canvas3D />
+          </Suspense>
+        )}
+      </div>
+    </section>
   );
 }
 

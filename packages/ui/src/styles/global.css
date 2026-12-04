@@ -10,16 +10,81 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme {
-  /* Canvas + chrome colors already used across the app. */
-  --color-bb-canvas: #eef2f7;
-  --color-bb-ink: #334155;
+  /* A quiet, cool-neutral workbench with one clear action colour. */
+  --color-bb-canvas: #f3f6fb;
+  --color-bb-ink: #1e293b;
   --color-bb-muted: #64748b;
-  --color-bb-line: #cbd5e1;
+  --color-bb-line: #dde4ee;
   --color-bb-surface: #ffffff;
-  --color-bb-primary: #2563eb;
-  --color-bb-primary-strong: #1d4ed8;
+  --color-bb-primary: #4f46e5;
+  --color-bb-primary-strong: #4338ca;
   --color-bb-danger: #dc2626;
   --color-bb-warn: #d97706;
-  --color-bb-ok: #16a34a;
-  --color-bb-header: #1f2937;
+  --color-bb-ok: #059669;
+  --color-bb-header: #172033;
+}
+
+/* The app previously skipped Tailwind's reset to preserve native controls.
+   This small, explicit reset gives us consistent geometry without changing
+   the appearance of third-party or native form widgets unexpectedly. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  color: #1e293b;
+  background: #f3f6fb;
+  font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea { font: inherit; }
+button, [role="button"] { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(79, 70, 229, 0.32);
+  outline-offset: 2px;
+}
+::selection { color: #312e81; background: #e0e7ff; }
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 640px;
+  background: #f3f6fb;
+}
+.app-main { display: flex; flex: 1; min-height: 0; gap: 1px; background: #dde4ee; }
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #f8fafc;
+}
+.panel-heading {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #334155;
+}
+.glass-control {
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 16px rgba(30, 41, 59, 0.07), 0 1px 2px rgba(30, 41, 59, 0.04);
+  backdrop-filter: blur(14px);
+}
+.canvas-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #cbd5e1; border: 2px solid transparent; border-radius: 999px; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: #94a3b8; border: 2px solid transparent; background-clip: padding-box; }
+
+@media (max-width: 1180px) {
+  .app-left-panel { width: 208px !important; }
+  .app-right-panel { width: 272px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

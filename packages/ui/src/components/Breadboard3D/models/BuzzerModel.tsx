@@ -15,7 +15,7 @@ export function BuzzerModel({ level = 0 }: Partial<PartModelProps>) {
       {/* Pot. */}
       <mesh position={[0, 8, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[16, 16, 14, 40]} />
-        <meshStandardMaterial color="#1f242b" roughness={0.7} />
+        <meshPhysicalMaterial color="#1f242b" roughness={0.5} clearcoat={0.35} clearcoatRoughness={0.4} />
       </mesh>
       {/* Recessed lid; the ring is what brightens with the tone. */}
       <mesh position={[0, 15.1, 0]} castShadow>

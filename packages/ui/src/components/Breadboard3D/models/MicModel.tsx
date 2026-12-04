@@ -14,7 +14,7 @@ export function MicModel({ pins = 3, level = 0 }: Partial<PartModelProps>) {
       {/* MEMS can. */}
       <mesh position={[0, 6.4, 0]} castShadow>
         <cylinderGeometry args={[6.2, 6.2, 5.6, 28]} />
-        <meshStandardMaterial color="#c3cbd4" roughness={0.32} metalness={0.85} />
+        <meshPhysicalMaterial color="#c3cbd4" roughness={0.26} metalness={0.9} clearcoat={0.3} />
       </mesh>
       {/* Acoustic port: red while capturing. */}
       <mesh position={[0, 9.25, 0]}>

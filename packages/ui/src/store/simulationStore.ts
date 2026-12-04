@@ -14,6 +14,8 @@ interface SimState {
   setStatus: (s: SimStatus) => void;
   setSpeed: (f: number) => void;
   appendUart: (s: string) => void;
+  /** Clear only the visible UART buffer; simulation state is untouched. */
+  clearUart: () => void;
   applySnapshot: (s: RenderSnapshot) => void;
   clear: () => void;
 }
@@ -26,6 +28,7 @@ export const useSimulationStore = create<SimState>((set) => ({
   setStatus: (status) => set({ status }),
   setSpeed: (speed) => set({ speed }),
   appendUart: (s) => set((st) => ({ uart: (st.uart + s).slice(-8192) })),
+  clearUart: () => set({ uart: '' }),
   applySnapshot: (s) => set((st) => ({ snapshots: { ...st.snapshots, [s.instanceId]: s } })),
   clear: () => set({ status: 'idle', speed: 1, uart: '', snapshots: {} }),
 }));

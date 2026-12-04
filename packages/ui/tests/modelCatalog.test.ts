@@ -3,7 +3,7 @@
 // decided 3D body fails the suite instead of silently shipping a generic blob.
 import { describe, expect, it } from 'vitest';
 import { listPeripherals, registerBuiltins } from '@breadesp/peripherals';
-import { MODELLED_KINDS, modelKeyFor } from '../src/components/Breadboard3D/modelCatalog';
+import { MODELLED_KINDS, MODEL_VISUALS, modelKeyFor } from '../src/components/Breadboard3D/modelCatalog';
 
 describe('3D model catalogue', () => {
   it('covers every built-in peripheral kind with a bespoke model', () => {
@@ -26,5 +26,14 @@ describe('3D model catalogue', () => {
 
   it('lists no duplicate kinds', () => {
     expect(new Set(MODELLED_KINDS).size).toBe(MODELLED_KINDS.length);
+  });
+
+  it('provides bounded presentation metadata for every model key', () => {
+    for (const key of [...MODELLED_KINDS, 'generic'] as const) {
+      const visual = MODEL_VISUALS[key];
+      expect(visual.footprint[0], key).toBeGreaterThan(0);
+      expect(visual.footprint[1], key).toBeGreaterThan(0);
+      expect(visual.labelHeight, key).toBeGreaterThan(0);
+    }
   });
 });

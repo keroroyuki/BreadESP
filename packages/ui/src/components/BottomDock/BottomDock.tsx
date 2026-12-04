@@ -69,12 +69,12 @@ export function BottomDock() {
   const toggle = (id: DockPanelId): void => setVisible((v) => toggleDockPanel(v, id));
 
   return (
-    <section className="flex shrink-0 flex-col border-t border-bb-line bg-bb-canvas">
-      <div className="flex h-7 items-center gap-1 px-2">
+    <section className="flex shrink-0 flex-col border-t border-bb-line bg-white">
+      <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-slate-100 bg-slate-50/60 px-3">
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
-          className="mr-1 inline-flex h-6 cursor-pointer items-center gap-1 rounded border-0 bg-transparent px-1.5 text-xs font-medium text-bb-ink hover:bg-slate-100"
+          className="mr-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-2 text-[11px] font-medium text-bb-ink transition-colors hover:border-slate-200 hover:bg-white"
           title={collapsed ? t('dock.expand') : t('dock.collapse')}
         >
           <Icon name={collapsed ? 'chevronRight' : 'chevronDown'} size={12} />
@@ -89,10 +89,10 @@ export function BottomDock() {
               type="button"
               aria-pressed={on}
               onClick={() => toggle(id)}
-              className={`inline-flex h-6 items-center rounded border px-2 text-xs cursor-pointer ${
+              className={`inline-flex h-7 items-center rounded-lg border px-2.5 text-[10px] font-medium transition-all cursor-pointer ${
                 on
-                  ? 'border-bb-primary bg-bb-primary text-white'
-                  : 'border-bb-line bg-white text-bb-muted hover:bg-slate-50'
+                  ? 'border-indigo-200 bg-white text-bb-primary shadow-sm ring-1 ring-indigo-100'
+                  : 'border-transparent bg-transparent text-bb-muted hover:bg-white hover:text-bb-ink'
               }`}
             >
               <svg

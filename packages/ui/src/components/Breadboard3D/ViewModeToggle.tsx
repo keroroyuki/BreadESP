@@ -13,8 +13,10 @@ export function ViewModeToggle() {
   const t = useT();
   return (
     <div
-      className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-md border border-bb-line bg-white/85 p-1 shadow-sm backdrop-blur"
+      className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-0.5"
       title={t('canvas.view.mode')}
+      role="group"
+      aria-label={t('canvas.view.mode')}
     >
       {MODES.map((m) => (
         <button
@@ -22,8 +24,8 @@ export function ViewModeToggle() {
           type="button"
           onClick={() => setMode(m)}
           className={
-            'h-6 min-w-8 cursor-pointer select-none rounded px-2 text-[11px] ' +
-            (mode === m ? 'bg-bb-primary text-white' : 'text-bb-ink hover:bg-slate-100')
+            'h-6 min-w-10 cursor-pointer select-none rounded-md px-2.5 text-[10px] font-medium transition-all ' +
+            (mode === m ? 'bg-white text-bb-primary shadow-sm ring-1 ring-slate-200/70' : 'text-bb-muted hover:text-bb-ink')
           }
         >
           {m === '2d' ? t('canvas.view.mode2d') : t('canvas.view.mode3d')}

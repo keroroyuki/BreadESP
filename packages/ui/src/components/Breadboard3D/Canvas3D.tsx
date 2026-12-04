@@ -46,6 +46,7 @@ import { useSelectionStore } from '../../store/selectionStore';
 import { useViewModeStore } from '../../store/viewModeStore';
 import { useWiring3DStore } from '../../store/wiring3dStore';
 import { toast } from '../../store/toastStore';
+import { Icon } from '../ui/Icon';
 import { snappedPlacement } from '../Breadboard/canvasView';
 import { NODE_H, NODE_W } from '../Breadboard/pinLayout';
 import { isEditableTarget } from '../HelpDialog/shortcuts';
@@ -74,10 +75,25 @@ import { describeRenderer, detectWebGL, type WebGLVersion } from './webglSupport
 
 /** The subset of OrbitControls this file drives (keeps drei internals out of our types). */
 interface OrbitLike {
-  target: { set: (x: number, y: number, z: number) => void };
+  target: { x: number; y: number; z: number; set: (x: number, y: number, z: number) => void };
   update: () => void;
   addEventListener?: (type: 'start', listener: () => void) => void;
   removeEventListener?: (type: 'start', listener: () => void) => void;
+}
+
+interface CameraCommand {
+  token: number;
+  action: 'top' | 'zoom-in' | 'zoom-out';
+}
+
+/** Top-down framing solves the board's width and depth independently. */
+function topCameraPosition(aspect: number): [number, number, number] {
+  const tan = Math.tan((CAMERA_FOV * Math.PI) / 360) * 0.88;
+  const distance = Math.max(
+    WORLD_H / (2 * tan),
+    WORLD_W / (2 * tan * Math.max(aspect, 0.3)),
+  ) * 1.05;
+  return [WORLD_W / 2, Math.min(distance, MAX_CAMERA_DISTANCE), WORLD_H / 2 + 0.01];
 }
 
 /**
@@ -93,7 +109,7 @@ interface OrbitLike {
  * has not orbited or zoomed themselves, so resizing the window never throws away
  * a camera the user aimed at a pin.
  */
-function CameraRig({ resetToken }: { resetToken: number }) {
+function CameraRig({ resetToken, command }: { resetToken: number; command: CameraCommand }) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const controls = useThree((s) => s.controls) as unknown as OrbitLike | null;
@@ -103,8 +119,10 @@ function CameraRig({ resetToken }: { resetToken: number }) {
   const aspect =
     size.width > 0 && size.height > 0 ? size.width / size.height : DEFAULT_CAMERA_ASPECT;
 
-  const frame = useCallback(() => {
-    camera.position.set(...defaultCameraPosition(aspect));
+  const lastCommand = useRef(command.token);
+
+  const frame = useCallback((view: 'perspective' | 'top' = 'perspective') => {
+    camera.position.set(...(view === 'top' ? topCameraPosition(aspect) : defaultCameraPosition(aspect)));
     if (controls !== null) {
       controls.target.set(...boardCenter());
       controls.update();
@@ -145,6 +163,30 @@ function CameraRig({ resetToken }: { resetToken: number }) {
     touched.current = false;
     frame();
   }, [resetToken, frame]);
+
+  // Explicit camera commands from the DOM toolbar. Zoom preserves the user's
+  // orbit target; only the preset/reset actions re-centre the board.
+  useEffect(() => {
+    if (lastCommand.current === command.token) return;
+    lastCommand.current = command.token;
+    if (command.action === 'top') {
+      touched.current = true;
+      frame('top');
+      return;
+    }
+    const factor = command.action === 'zoom-in' ? 1 / 1.25 : 1.25;
+    if (controls === null) return;
+    const target = controls.target;
+    const offset = new Vector3(
+      camera.position.x - target.x,
+      camera.position.y - target.y,
+      camera.position.z - target.z,
+    );
+    const distance = Math.min(MAX_CAMERA_DISTANCE, Math.max(MIN_CAMERA_DISTANCE, offset.length() * factor));
+    offset.setLength(distance);
+    camera.position.set(target.x + offset.x, target.y + offset.y, target.z + offset.z);
+    controls.update();
+  }, [command, frame, camera, controls]);
 
   return null;
 }
@@ -371,24 +413,24 @@ function BoardScene() {
 
   return (
     <>
-      <hemisphereLight args={['#ffffff', '#aebccd', 0.5]} />
-      <ambientLight intensity={0.26} />
+      <hemisphereLight args={['#ffffff', '#aebccd', 0.58]} />
+      <ambientLight intensity={0.22} />
       <KeyLight />
       {/* Fill light: keeps the shadow side readable instead of black. */}
-      <directionalLight position={[-360, 420, 900]} color="#dbeafe" intensity={0.36} />
+      <directionalLight position={[-360, 420, 900]} color="#dbeafe" intensity={0.4} />
       {/* Rim light: separates the silhouettes from the background. */}
-      <directionalLight position={[-220, 300, -760]} color="#e0f2fe" intensity={0.45} />
+      <directionalLight position={[-220, 300, -760]} color="#e0f2fe" intensity={0.48} />
 
       {/* Fog + a bench plane under the slab: the board reads as a physical object
           standing on a surface rather than a floating rectangle. */}
-      <fog attach="fog" args={['#e3ebf5', 1500, 4200]} />
+      <fog attach="fog" args={['#e6edf6', 1500, 4200]} />
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[WORLD_W / 2, -BOARD_THICKNESS - 70, WORLD_H / 2]}
         receiveShadow
       >
         <planeGeometry args={[6000, 6000]} />
-        <meshStandardMaterial color="#e8eef6" roughness={1} metalness={0} />
+        <meshStandardMaterial color="#e1e8f1" roughness={0.96} metalness={0} />
       </mesh>
 
       {/* The board itself: the same 960×560 surface the 2D canvas draws, sunk by
@@ -408,7 +450,7 @@ function BoardScene() {
         onPointerDown={onBoardPointerDown}
         onPointerUp={onBoardPointerUp}
       >
-        <meshStandardMaterial color="#eef2f7" roughness={0.9} metalness={0.02} />
+        <meshPhysicalMaterial color="#f8fafc" roughness={0.76} metalness={0.02} clearcoat={0.22} clearcoatRoughness={0.65} />
       </RoundedBox>
 
       {/* The printed surface is its own plane: RoundedBoxGeometry does not carry
@@ -564,6 +606,12 @@ export function Canvas3D() {
   const [fps, setFps] = useState<number | null>(null);
   const [gpu, setGpu] = useState('');
   const [resetToken, setResetToken] = useState(0);
+  const [command, setCommand] = useState<CameraCommand>({ token: 0, action: 'top' });
+  // The full gesture cheat-sheet is long enough to cover the board, so it stays
+  // collapsed behind a small toggle until the user asks for it.
+  const [showHint, setShowHint] = useState(false);
+  const sendCommand = (action: CameraCommand['action']): void =>
+    setCommand((prev) => ({ token: prev.token + 1, action }));
 
   const onSample = useCallback((value: number) => setFps(value), []);
 
@@ -645,6 +693,7 @@ export function Canvas3D() {
     return () => {
       el.removeEventListener('pointerdown', onDownCapture, true);
       el.removeEventListener('pointermove', onMoveCapture, true);
+      document.body.style.cursor = '';
     };
   }, []);
 
@@ -725,7 +774,7 @@ export function Canvas3D() {
             // Filmic tone mapping keeps highlights on the steel/epoxy parts from
             // clipping to white, which is what makes the models read as materials.
             state.gl.toneMapping = ACESFilmicToneMapping;
-            state.gl.toneMappingExposure = 1.12;
+            state.gl.toneMappingExposure = 1.06;
             const gl = state.gl.getContext();
             const renderer = describeRenderer(gl);
             setGpu(renderer);
@@ -734,7 +783,7 @@ export function Canvas3D() {
             console.info('[BB-3D] renderer:', renderer, '|', String(gl.getParameter(gl.VERSION)));
           }}
         >
-          <color attach="background" args={['#eaf0f8']} />
+          <color attach="background" args={['#e6edf6']} />
           <BoardScene />
           {/* Left-drag rotates, wheel dollies, right-drag pans (three's defaults).
               Damping keeps the rotation feeling weighted rather than stepped. */}
@@ -747,29 +796,54 @@ export function Canvas3D() {
             minPolarAngle={0.15}
             maxPolarAngle={Math.PI / 2 - 0.06}
           />
-          <CameraRig resetToken={resetToken} />
+          <CameraRig resetToken={resetToken} command={command} />
           <FrameProbe onSample={onSample} />
           <SceneProbe />
           <InputBridge />
         </Canvas>
       </SceneErrorBoundary>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded border border-bb-line bg-white/85 px-2 py-1 text-[10px] text-bb-muted">
-        {t('canvas3d.hint')}
+      <div className="absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-190px)] items-end gap-1.5">
+        <button
+          type="button"
+          className="glass-control flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:text-slate-800"
+          title={t('canvas3d.hintToggle')}
+          aria-label={t('canvas3d.hintToggle')}
+          aria-expanded={showHint}
+          onClick={() => setShowHint((v) => !v)}
+        >
+          <Icon name="info" size={15} />
+        </button>
+        {showHint && (
+          <div className="pointer-events-none rounded-xl border border-white/70 bg-white/90 px-3 py-2 text-[11px] leading-4 text-bb-muted shadow-sm backdrop-blur-md">
+            {t('canvas3d.hint')}
+          </div>
+        )}
       </div>
-      <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[230px] truncate rounded border border-bb-line bg-white/85 px-2 py-1 text-[10px] text-bb-muted tabular-nums">
-        <span>{webgl === 'webgl2' ? 'WebGL2' : 'WebGL'}</span>
-        {gpu !== '' && <span> · {gpu}</span>}
-        {fps !== null && <span> · {fps} FPS</span>}
-      </div>
-      <button
-        type="button"
-        className="absolute bottom-3 right-3 z-10 h-7 w-7 cursor-pointer select-none rounded border border-bb-line bg-white/90 text-xs text-bb-ink hover:bg-white active:bg-slate-100"
-        title={t('canvas3d.reset')}
-        onClick={() => setResetToken((n) => n + 1)}
+      <div
+        className="pointer-events-none absolute left-3 top-3 z-10 flex max-w-[230px] items-center gap-1.5 rounded-full border border-white/80 bg-white/85 px-2.5 py-1 text-[9px] font-medium text-bb-muted shadow-sm backdrop-blur-md tabular-nums"
+        title={gpu !== '' ? gpu : undefined}
       >
-        ⌖
-      </button>
+        <span className="h-1.5 w-1.5 rounded-full bg-bb-ok shadow-[0_0_0_3px_rgba(5,150,105,0.1)]" />
+        <span>{webgl === 'webgl2' ? 'WebGL2' : 'WebGL'}</span>
+        {fps !== null && <span className="text-slate-300">·</span>}
+        {fps !== null && <span>{fps} FPS</span>}
+      </div>
+      <div className="glass-control absolute bottom-3 right-3 z-10 flex items-center gap-0.5 rounded-xl p-1">
+        <button type="button" className={cameraBtn} title={t('canvas.view.zoomOut')} aria-label={t('canvas.view.zoomOut')} onClick={() => sendCommand('zoom-out')}>
+          <Icon name="zoomOut" size={15} />
+        </button>
+        <button type="button" className={cameraBtn} title={t('canvas.view.zoomIn')} aria-label={t('canvas.view.zoomIn')} onClick={() => sendCommand('zoom-in')}>
+          <Icon name="zoomIn" size={15} />
+        </button>
+        <span className="mx-0.5 h-4 w-px bg-slate-200" />
+        <button type="button" className={cameraBtn} title={t('canvas3d.top')} aria-label={t('canvas3d.top')} onClick={() => sendCommand('top')}>
+          <Icon name="grid" size={15} />
+        </button>
+        <button type="button" className={cameraBtn} title={t('canvas3d.reset')} aria-label={t('canvas3d.reset')} onClick={() => setResetToken((n) => n + 1)}>
+          <Icon name="camera" size={15} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -780,8 +854,11 @@ const container: CSSProperties = {
   minWidth: 0,
   minHeight: 0,
   overflow: 'hidden',
-  background: '#eaf0f8',
+  background: '#e6edf6',
 };
 
+const cameraBtn =
+  'flex h-7 w-7 cursor-pointer select-none items-center justify-center rounded-lg border-0 bg-transparent text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 active:bg-slate-200';
+
 const actionBtn =
-  'cursor-pointer rounded border border-bb-line bg-white px-3 py-1 text-xs text-bb-ink hover:bg-slate-100';
+  'cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-bb-ink shadow-sm hover:bg-slate-50';

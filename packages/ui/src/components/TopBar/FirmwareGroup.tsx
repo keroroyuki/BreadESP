@@ -186,7 +186,7 @@ export function FirmwareGroup() {
       <Popover.Trigger asChild>
         <button
           type="button"
-          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded border border-bb-line bg-white px-2.5 text-xs font-medium text-bb-ink hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-bb-primary/40 "
+          className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-medium text-bb-ink shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-bb-primary/40 "
           title={firmwareElf !== null ? t('firmware.current', { path: firmwareElf }) : t('firmware.none')}
         >
           <span

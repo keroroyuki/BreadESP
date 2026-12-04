@@ -10,6 +10,7 @@ import { useMarketplaceStore } from '../../store/marketplaceStore';
 import { toast } from '../../store/toastStore';
 import { useT } from '../../i18n';
 import { canLoad, catalogSummary, entrySubtitle, entryTitle, kindsLine, statusLabel } from './marketplaceDraft';
+import { Button } from '../ui/Button';
 
 const STATUS_COLORS: Record<string, { fg: string; bg: string; border: string }> = {
   loaded: { fg: '#166534', bg: '#f0fdf4', border: '#bbf7d0' },
@@ -51,10 +52,10 @@ export function Marketplace() {
   return (
     <section style={panel}>
       <div style={headRow}>
-        <h3 style={h3}>{t('market.title')}</h3>
-        <button style={btn} disabled={scanning} onClick={() => void scan()}>
+        <h3 className="m-0 text-xs font-semibold text-slate-700">{t('market.title')}</h3>
+        <Button className="h-7 rounded-lg px-2 text-[10px]" disabled={scanning} onClick={() => void scan()}>
           {scanning ? t('market.scanning') : t('market.rescan')}
-        </button>
+        </Button>
       </div>
       {rootDir !== null && (
         <div style={rootLine} title={rootDir}>{t('market.root', { dir: rootDir })}</div>
@@ -95,14 +96,14 @@ export function Marketplace() {
 }
 
 const panel: CSSProperties = {
-  borderTop: '1px solid #ccc',
-  padding: 8,
-  maxHeight: '45%',
+  borderTop: '1px solid #e2e8f0',
+  padding: 12,
+  maxHeight: '42%',
   overflowY: 'auto',
   fontSize: 12,
+  background: '#f8fafc',
 };
-const headRow: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' };
-const h3: CSSProperties = { margin: '0 0 6px', fontSize: 13 };
+const headRow: CSSProperties = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 };
 const rootLine: CSSProperties = {
   color: '#94a3b8',
   fontSize: 10,
@@ -114,9 +115,9 @@ const rootLine: CSSProperties = {
 };
 const entryCard: CSSProperties = {
   border: '1px solid #e2e8f0',
-  borderRadius: 4,
-  padding: 6,
-  marginBottom: 6,
+  borderRadius: 10,
+  padding: 8,
+  marginBottom: 8,
   background: '#fff',
   display: 'flex',
   flexDirection: 'column',

@@ -11,4 +11,7 @@ export interface PartModelProps {
   level: number;
   /** Live framebuffer texture for screen models (null when not a screen). */
   screen: Texture | null;
+  /** Optional interaction state: momentary button cap and rotary angle. */
+  pressed?: boolean;
+  angle?: number;
 }

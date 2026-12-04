@@ -9,51 +9,73 @@ import { FirmwareGroup } from './FirmwareGroup';
 import { SimGroup } from './SimGroup';
 import { LangToggle } from './LangToggle';
 import { HelpDialog } from '../HelpDialog/HelpDialog';
+import { Icon } from '../ui/Icon';
+import { useT } from '../../i18n';
 
-const Divider = () => <span className="mx-1 w-px self-stretch bg-bb-line" />;
+const Divider = () => <span className="mx-1 h-5 w-px shrink-0 bg-bb-line" />;
 
-export function TopBar() {
+interface TopBarProps {
+  paletteOpen: boolean;
+  inspectorOpen: boolean;
+  onTogglePalette: () => void;
+  onToggleInspector: () => void;
+}
+
+export function TopBar({ paletteOpen, inspectorOpen, onTogglePalette, onToggleInspector }: TopBarProps) {
+  const t = useT();
+  const panelButton = (active: boolean): string =>
+    `inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors ${
+      active
+        ? 'border-indigo-100 bg-indigo-50 text-bb-primary'
+        : 'border-transparent text-bb-muted hover:bg-slate-100 hover:text-bb-ink'
+    }`;
+
   return (
-    <div className="flex h-11 shrink-0 items-center gap-1 border-b border-bb-line bg-bb-canvas px-2">
-      <span className="flex shrink-0 items-center gap-1.5 pl-1 pr-1.5">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden>
-          <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.4" />
-          <path d="M4 12h16" stroke="#bfdbfe" strokeWidth="1.2" strokeDasharray="2 2" />
-          <circle cx="6.6" cy="9" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="9.6" cy="9" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="14.4" cy="9" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="17.4" cy="9" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="6.6" cy="15" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="9.6" cy="15" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="14.4" cy="15" r="0.9" fill="#2563eb" opacity="0.75" />
-          <circle cx="17.4" cy="15" r="0.9" fill="#2563eb" opacity="0.75" />
-        </svg>
-        <strong className="text-[13px] font-semibold tracking-tight text-bb-ink">BreadESP</strong>
+    <header className="relative z-30 flex h-14 shrink-0 items-center gap-2 border-b border-bb-line bg-white/95 px-3 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+      <span className="flex shrink-0 items-center gap-2.5 pr-1">
+        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_4px_12px_rgba(79,70,229,0.24)]">
+          <Icon name="chip" size={19} />
+        </span>
+        <span className="flex flex-col">
+          <strong className="text-[14px] font-bold leading-4 tracking-[-0.025em] text-slate-800">BreadESP</strong>
+          <span className="mt-0.5 text-[8px] font-semibold leading-none tracking-[0.16em] text-slate-400">ESP32 STUDIO</span>
+        </span>
       </span>
-      <span className="shrink-0">
+      <span className="shrink-0 rounded-full bg-slate-50 px-1 py-0.5 ring-1 ring-slate-100">
         <SimStatusLight />
       </span>
       <Divider />
-      {/* The control strip scrolls on its own: on a 1080 px window the groups
-          are wider than the bar, and clipping the language switch was worse
-          than letting the middle region scroll. */}
-      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-        <span className="flex shrink-0 items-center">
-          <ProjectGroup />
-        </span>
+      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-1">
+        <span className="flex shrink-0 items-center"><ProjectGroup /></span>
         <Divider />
-        <span className="flex shrink-0 items-center">
-          <FirmwareGroup />
-        </span>
+        <span className="flex shrink-0 items-center"><FirmwareGroup /></span>
         <Divider />
-        <span className="flex shrink-0 items-center">
-          <SimGroup />
-        </span>
+        <span className="flex shrink-0 items-center"><SimGroup /></span>
       </div>
-      <div className="ml-1 flex shrink-0 items-center gap-1.5">
+      <div className="ml-1 flex shrink-0 items-center gap-1 border-l border-bb-line pl-2">
+        <button
+          type="button"
+          className={panelButton(paletteOpen)}
+          aria-pressed={paletteOpen}
+          aria-label={t('topbar.togglePalette')}
+          title={t('topbar.togglePalette')}
+          onClick={onTogglePalette}
+        >
+          <Icon name="panelLeft" size={16} />
+        </button>
+        <button
+          type="button"
+          className={panelButton(inspectorOpen)}
+          aria-pressed={inspectorOpen}
+          aria-label={t('topbar.toggleInspector')}
+          title={t('topbar.toggleInspector')}
+          onClick={onToggleInspector}
+        >
+          <Icon name="panelRight" size={16} />
+        </button>
         <HelpDialog />
         <LangToggle />
       </div>
-    </div>
+    </header>
   );
 }

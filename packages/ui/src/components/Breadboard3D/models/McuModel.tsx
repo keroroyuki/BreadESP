@@ -37,7 +37,7 @@ export function McuModel() {
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color="#0f2f4f" roughness={0.6} metalness={0.15} />
+        <meshPhysicalMaterial color="#0f2f4f" roughness={0.5} metalness={0.12} clearcoat={0.4} clearcoatRoughness={0.4} />
       </RoundedBox>
 
       {/* Antenna keep-out: bare copper at the far end, as on a real devkit. */}
@@ -54,7 +54,7 @@ export function McuModel() {
         position={[0, MCU_BOARD_H + 5.5, -d / 2 + 118]}
         castShadow
       >
-        <meshStandardMaterial color={STEEL} roughness={0.36} metalness={0.78} />
+        <meshPhysicalMaterial color={STEEL} roughness={0.3} metalness={0.82} clearcoat={0.3} clearcoatRoughness={0.25} />
       </RoundedBox>
 
       {/* USB shell on the near edge. */}
@@ -65,9 +65,28 @@ export function McuModel() {
         position={[0, MCU_BOARD_H + 5.5, d / 2 - 14]}
         castShadow
       >
-        <meshStandardMaterial color="#b9c2cc" roughness={0.32} metalness={0.85} />
+        <meshPhysicalMaterial color="#c3cbd4" roughness={0.26} metalness={0.88} clearcoat={0.35} />
       </RoundedBox>
 
+      {/* USB-C style opening: the dark cavity makes the shell read as a socket. */}
+      <mesh position={[0, MCU_BOARD_H + 5.5, d / 2 - 6.9]}>
+        <boxGeometry args={[19, 5.2, 0.3]} />
+        <meshStandardMaterial color="#05070b" roughness={0.9} />
+      </mesh>
+      {/* Small regulator and status LED in the free area behind the buttons. */}
+      <RoundedBox
+        args={[18, 2.4, 22]}
+        radius={0.5}
+        smoothness={2}
+        position={[-46, MCU_BOARD_H + 1.2, 62]}
+        castShadow
+      >
+        <meshPhysicalMaterial color="#151a22" roughness={0.46} clearcoat={0.3} />
+      </RoundedBox>
+      <mesh position={[46, MCU_BOARD_H + 1, 62]}>
+        <boxGeometry args={[5, 2, 7]} />
+        <meshStandardMaterial color="#bbf7d0" emissive="#22c55e" emissiveIntensity={0.55} roughness={0.35} />
+      </mesh>
       {/* Reset and boot buttons. */}
       {[-40, 40].map((x) => (
         <RoundedBox
@@ -78,7 +97,7 @@ export function McuModel() {
           position={[x, MCU_BOARD_H + 2, d / 2 - 46]}
           castShadow
         >
-          <meshStandardMaterial color="#111827" roughness={0.75} />
+          <meshPhysicalMaterial color="#151a22" roughness={0.55} clearcoat={0.25} />
         </RoundedBox>
       ))}
 
@@ -101,7 +120,7 @@ export function McuModel() {
             {pads.map((pad, i) => (
               <mesh key={i} position={[pad.x, MCU_PIN_Y, pad.z]}>
                 <boxGeometry args={[5.4, 0.5, 5.4]} />
-                <meshStandardMaterial color={GOLD} metalness={0.85} roughness={0.3} />
+                <meshPhysicalMaterial color={GOLD} metalness={0.9} roughness={0.24} clearcoat={0.35} />
               </mesh>
             ))}
           </group>
