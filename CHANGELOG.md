@@ -3,6 +3,17 @@
 All notable changes to BreadESP are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/), adhering to [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- feat: 3D input parts are operable in the 3D view — click a button, click a knob (Shift reverses), double-click the microphone to record — plus camera zoom, top view and reset controls (#15)
+
+### Changed
+- feat: unified workbench chrome — global reset and design tokens, collapsible side panels, click-to-add palette, restyled serial console with auto-scroll/clear/send state; 3D part materials now read as plastic/metal/glass/PCB, labels and selection rings size per part, wires colour by signal role (#15)
+
+### Fixed
+- test: real-QEMU timing assertions no longer flake under parallel load — `gpio-scope` asserts edge spacing statistically over 24 edges and `sim-speed` floors the throttled clock ratio at 0.1 (#15)
+
 ## [0.2.2] - 2026-11-23
 
 ### Fixed

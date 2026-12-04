@@ -85,7 +85,7 @@ export const en = {
 
   // empty-state guide
   'canvas.guide.title': 'Build your circuit in 3 steps',
-  'canvas.guide.step1': 'Drag a peripheral from the palette onto the board',
+  'canvas.guide.step1': 'Click a part in the library to add it, or drag it onto the board',
   'canvas.guide.step2': 'Click a peripheral pin, then an MCU GPIO pin, to wire them',
   'canvas.guide.step3': 'Press Play and interact with your circuit',
 
@@ -98,18 +98,22 @@ export const en = {
   'canvas.view.mode2d': '2D',
   'canvas.view.mode3d': '3D',
   'canvas3d.reset': 'Reset 3D view',
-  'canvas3d.hint': 'Drag parts to move · drag empty space to rotate · click pins to wire · wheel to zoom',
+  'canvas3d.hint': 'Drag parts to move · drag empty space to rotate · click pins to wire · wheel to zoom · click a button/knob to operate it (Shift+click the knob reverses it) · double-click the mic to record',
+  'canvas3d.hintToggle': 'Show or hide the controls hint',
   'canvas3d.unsupported': 'This system cannot create a WebGL context, so the 3D view is unavailable.',
   'canvas3d.crashed': 'The 3D view stopped unexpectedly.',
   'canvas3d.backTo2d': 'Back to 2D',
   'canvas3d.loading': 'Loading 3D view…',
+  'canvas3d.perspective': 'Perspective view',
+  'canvas3d.top': 'Top view',
 
   // palette
   'palette.title': 'Peripherals',
   'palette.searchPlaceholder': 'Search peripherals…',
   'palette.count': '{n} shown',
   'palette.noMatch': 'No matching peripherals',
-  'palette.hint': 'Drag a part onto the board',
+  'palette.hint': 'Click to add, or drag onto the board',
+  'palette.add': 'Click to add',
 
   // part identity (palette · canvas · 3D nameplates)
   'part.category.input': 'Input',
@@ -141,6 +145,11 @@ export const en = {
 
   // top bar & help dialog
   'topbar.help': 'Help',
+  'topbar.togglePalette': 'Show or hide the parts library',
+  'topbar.toggleInspector': 'Show or hide the inspector',
+  'workspace.title': 'Circuit workbench',
+  'workspace.parts': '{count} parts',
+  'workspace.wires': '{count} wires',
   'help.title': 'Keyboard & mouse',
   'help.section.editing': 'Editing',
   'help.section.canvas': 'Canvas',
@@ -179,6 +188,7 @@ export const en = {
   'props.empty.hint': 'Click a part on the canvas to edit its properties here.',
   'props.empty.tip': 'Drag parts in from the left palette · click two pins to wire them',
   'props.pins': 'Pins',
+  'props.deleteInstance': 'Delete part',
   'props.rawProps': 'Raw props',
   'props.unknownKind': 'Unknown kind — read-only view.',
   'props.endpoints': 'Endpoints',
@@ -190,6 +200,7 @@ export const en = {
   'serial.placeholder': 'type a line, Enter to send',
   'serial.placeholderDisabled': 'start the simulation to type',
   'serial.send': 'Send',
+  'serial.clear': 'Clear output',
 
   // screen view
   'screen.title': 'Screen',

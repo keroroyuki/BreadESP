@@ -13,6 +13,9 @@ import { useProjectStore } from '../../store/projectStore';
 import { useSelectionStore } from '../../store/selectionStore';
 import { useT } from '../../i18n';
 import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { PartIconTile } from '../parts/PartIcon';
+import { toast } from '../../store/toastStore';
 import { peripheralPins } from '../Breadboard/pinLayout';
 import {
   clampNumberField,
@@ -29,6 +32,7 @@ export function PropsPanel() {
   const wireId = useSelectionStore((s) => s.wireId);
   const netlist = useProjectStore((s) => s.netlist);
   const updatePeripheralProps = useProjectStore((s) => s.updatePeripheralProps);
+  const removePeripheral = useProjectStore((s) => s.removePeripheral);
   const removeWire = useProjectStore((s) => s.removeWire);
   const selectWire = useSelectionStore((s) => s.selectWire);
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -76,10 +80,26 @@ export function PropsPanel() {
     const fields = fieldsForInstance(instance.kind, instance.props);
     const pins = peripheralPins(instance.kind);
     return (
-      <div className="flex flex-col gap-3 p-2 text-xs text-bb-ink">
-        <header>
-          <div className="text-sm font-semibold">{factory?.displayName ?? instance.kind}</div>
-          <div className="font-mono text-[11px] text-bb-muted">{instanceId}</div>
+      <div className="flex flex-col gap-3 p-3 text-xs text-bb-ink">
+        <header className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+          <PartIconTile kind={instance.kind} size={36} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13px] font-semibold text-slate-700">{factory?.displayName ?? instance.kind}</div>
+            <div className="mt-0.5 truncate font-mono text-[10px] text-bb-muted" title={instanceId}>{instanceId}</div>
+          </div>
+          <Button
+            variant="danger"
+            className="h-7 px-2"
+            title={t('props.deleteInstance')}
+            aria-label={t('props.deleteInstance')}
+            onClick={() => {
+              removePeripheral(instanceId);
+              useSelectionStore.getState().clear();
+              toast.info(t('canvas.removedInstance', { id: instanceId }));
+            }}
+          >
+            <Icon name="trash" size={12} />
+          </Button>
         </header>
 
         {factory === undefined && (
@@ -95,7 +115,7 @@ export function PropsPanel() {
               <label key={f.key} className="flex flex-col gap-1">
                 <span className="text-bb-muted">{f.label}</span>
                 <select
-                  className="h-7 rounded border border-bb-line bg-white px-1"
+                  className="h-8 rounded-lg border border-slate-200 bg-slate-50/80 px-2 text-[11px] transition-colors focus:border-indigo-300 focus:bg-white focus:outline-none disabled:bg-slate-100"
                   value={current}
                   disabled={factory === undefined}
                   onChange={(e) => commit(f, e.target.value)}
@@ -114,7 +134,7 @@ export function PropsPanel() {
             <label key={f.key} className="flex flex-col gap-1">
               <span className="text-bb-muted">{f.label}</span>
               <input
-                className="h-7 rounded border border-bb-line bg-white px-2 font-mono focus:border-bb-primary focus:outline-none"
+                className="h-8 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 font-mono text-[11px] transition-colors focus:border-indigo-300 focus:bg-white focus:outline-none"
                 value={shown}
                 spellCheck={false}
                 disabled={factory === undefined}
@@ -172,12 +192,12 @@ export function PropsPanel() {
 
   if (wire !== null && wireId !== null) {
     return (
-      <div className="flex flex-col gap-2 p-2 text-xs text-bb-ink">
-        <header>
-          <div className="text-sm font-semibold">{t('props.endpoints')}</div>
-          <div className="font-mono text-[11px] text-bb-muted">{wireId}</div>
+      <div className="flex flex-col gap-3 p-3 text-xs text-bb-ink">
+        <header className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
+          <div className="text-[13px] font-semibold text-slate-700">{t('props.endpoints')}</div>
+          <div className="mt-0.5 truncate font-mono text-[10px] text-bb-muted">{wireId}</div>
         </header>
-        <div className="rounded border border-bb-line bg-white p-2 font-mono text-[11px]">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 font-mono text-[11px] shadow-sm">
           <div>{wire.from.instanceId}.{wire.from.pin}</div>
           <div className="text-bb-muted">↕</div>
           <div>{wire.to.instanceId}.{wire.to.pin}</div>

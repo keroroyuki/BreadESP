@@ -84,7 +84,7 @@ export const zh: Record<MessageKey, string> = {
 
   // empty-state guide
   'canvas.guide.title': '三步搭建你的电路',
-  'canvas.guide.step1': '从左侧元件库拖动元件到面包板',
+  'canvas.guide.step1': '单击左侧元件直接添加，也可拖到面包板',
   'canvas.guide.step2': '点击元件引脚，再点击 MCU GPIO 引脚完成连线',
   'canvas.guide.step3': '点击运行，与你的电路交互',
 
@@ -97,18 +97,22 @@ export const zh: Record<MessageKey, string> = {
   'canvas.view.mode2d': '2D',
   'canvas.view.mode3d': '3D',
   'canvas3d.reset': '重置 3D 视角',
-  'canvas3d.hint': '拖拽部件移动 · 拖拽空白旋转 · 点击引脚连线 · 滚轮缩放',
+  'canvas3d.hint': '拖拽元件移动 · 拖拽空白旋转 · 点击引脚连线 · 滚轮缩放 · 单击按键或旋钮操作（Shift+单击旋钮反向）· 双击麦克风录音',
+  'canvas3d.hintToggle': '显示或收起操作提示',
   'canvas3d.unsupported': '当前系统无法创建 WebGL 上下文，3D 视图不可用。',
   'canvas3d.crashed': '3D 视图意外中断。',
   'canvas3d.backTo2d': '返回 2D',
   'canvas3d.loading': '正在加载 3D 视图…',
+  'canvas3d.perspective': '透视视角',
+  'canvas3d.top': '顶部视角',
 
   // palette
   'palette.title': '元件库',
   'palette.searchPlaceholder': '搜索元件…',
   'palette.count': '显示 {n} 个',
   'palette.noMatch': '没有匹配的元件',
-  'palette.hint': '拖动元件到画布放置',
+  'palette.hint': '单击直接添加，也可拖到画布指定位置',
+  'palette.add': '单击添加',
 
   // part identity (palette · canvas · 3D nameplates)
   'part.category.input': '输入',
@@ -140,6 +144,11 @@ export const zh: Record<MessageKey, string> = {
 
   // top bar & help dialog
   'topbar.help': '帮助',
+  'topbar.togglePalette': '显示或隐藏元件库',
+  'topbar.toggleInspector': '显示或隐藏属性面板',
+  'workspace.title': '电路工作台',
+  'workspace.parts': '{count} 个元件',
+  'workspace.wires': '{count} 条连线',
   'help.title': '键盘与鼠标操作',
   'help.section.editing': '编辑',
   'help.section.canvas': '画布',
@@ -178,6 +187,7 @@ export const zh: Record<MessageKey, string> = {
   'props.empty.hint': '在画布上点击一个元件，即可在这里调整它的参数。',
   'props.empty.tip': '从左侧元件库拖入元件 · 依次点击两个引脚即可连线',
   'props.pins': '引脚',
+  'props.deleteInstance': '删除元件',
   'props.rawProps': '原始属性',
   'props.unknownKind': '未知类型——只读视图。',
   'props.endpoints': '端点',
@@ -189,6 +199,7 @@ export const zh: Record<MessageKey, string> = {
   'serial.placeholder': '输入一行，回车发送',
   'serial.placeholderDisabled': '启动仿真后可输入',
   'serial.send': '发送',
+  'serial.clear': '清空输出',
 
   // screen view
   'screen.title': '屏幕',

@@ -19,9 +19,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps['variant']>, string> = {
   default:
-    'bg-white text-bb-ink border border-bb-line hover:bg-slate-50 active:bg-slate-100 disabled:bg-slate-100 disabled:text-bb-muted disabled:border-bb-line',
+    'bg-white/90 text-bb-ink border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:bg-white hover:border-slate-300 active:bg-slate-100 disabled:bg-slate-100 disabled:text-bb-muted disabled:border-bb-line',
   primary:
-    'bg-bb-primary text-white border border-bb-primary-strong hover:bg-bb-primary-strong active:bg-blue-900 disabled:bg-slate-300 disabled:border-slate-300 disabled:text-slate-500',
+    'bg-bb-primary text-white border border-bb-primary-strong shadow-[0_2px_8px_rgba(79,70,229,0.2)] hover:bg-bb-primary-strong active:bg-indigo-900 disabled:bg-slate-300 disabled:border-slate-300 disabled:text-slate-500 disabled:shadow-none',
   danger:
     'bg-white text-bb-danger border border-red-300 hover:bg-red-50 active:bg-red-100 disabled:bg-slate-100 disabled:text-bb-muted disabled:border-bb-line',
   ghost:
@@ -37,10 +37,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type="button"
       disabled={disabled === true || busy}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded px-2.5 h-7 text-xs font-medium cursor-pointer select-none
-        transition-colors duration-75 disabled:cursor-not-allowed
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 h-8 text-[11px] font-medium cursor-pointer select-none
+        transition-all duration-100 disabled:cursor-not-allowed disabled:active:scale-100
         focus:outline-none focus-visible:ring-2 focus-visible:ring-bb-primary/40 focus-visible:ring-offset-1
-        ${VARIANT_CLASSES[variant]} ${className}`}
+        active:scale-[0.98] ${VARIANT_CLASSES[variant]} ${className}`}
       {...rest}
     >
       {busy && (

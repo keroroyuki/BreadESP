@@ -106,7 +106,7 @@ export function ProjectGroup() {
           className={`pointer-events-none absolute left-2 ${dir === null ? 'text-bb-muted' : 'text-bb-primary'}`}
         />
         <input
-          className="h-7 w-44 rounded border border-bb-line bg-white pl-7 pr-2 font-mono text-xs text-bb-ink placeholder:font-sans placeholder:text-bb-muted focus:border-bb-primary focus:outline-none"
+          className="h-8 w-36 rounded-lg border border-slate-200 bg-slate-50/80 pl-7 pr-2 font-mono text-[10px] text-bb-ink transition-colors placeholder:font-sans placeholder:text-bb-muted focus:border-indigo-300 focus:bg-white focus:outline-none"
           value={input}
           placeholder={t('toolbar.dirPlaceholder')}
           spellCheck={false}

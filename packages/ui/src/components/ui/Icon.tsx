@@ -30,7 +30,14 @@ export type IconName =
   | 'trash'
   | 'check'
   | 'alert'
-  | 'info';
+  | 'info'
+  | 'panelLeft'
+  | 'panelRight'
+  | 'search'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'camera'
+  | 'grid';
 
 interface Glyph {
   /** SVG path commands, stroked with `currentColor` unless `filled` is set. */
@@ -99,6 +106,13 @@ const GLYPHS: Record<IconName, Glyph> = {
   check: { paths: ['M5 12.6l4.6 4.6L19 6.4'] },
   alert: { paths: ['M12 4.6 21 19.4H3z', 'M12 10v4.2', 'M12 17h.01'] },
   info: { paths: ['M12 3.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8z', 'M12 11v5.4', 'M12 7.8h.01'] },
+  panelLeft: { paths: ['M3.5 5h17v14h-17z', 'M9 5v14', 'M6.5 9h.01'] },
+  panelRight: { paths: ['M3.5 5h17v14h-17z', 'M15 5v14', 'M17.5 9h.01'] },
+  search: { paths: ['M10.8 4.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'm15.2 15.2 4 4'] },
+  zoomIn: { paths: ['M10.8 4.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'm15.2 15.2 4 4', 'M10.8 8v5.6M8 10.8h5.6'] },
+  zoomOut: { paths: ['M10.8 4.8a6 6 0 1 0 0 12 6 6 0 0 0 0-12z', 'm15.2 15.2 4 4', 'M8 10.8h5.6'] },
+  camera: { paths: ['M4 7.5h3l1.4-2h7.2l1.4 2h3v11H4z', 'M12 10a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z'] },
+  grid: { paths: ['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'] },
 };
 
 export interface IconProps {

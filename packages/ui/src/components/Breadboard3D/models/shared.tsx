@@ -34,7 +34,7 @@ export function Pcb({ w, d, h = 3, color = PCB_GREEN }: PcbProps) {
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial color={color} roughness={0.62} metalness={0.08} />
+      <meshPhysicalMaterial color={color} roughness={0.48} metalness={0.1} clearcoat={0.35} clearcoatRoughness={0.42} />
     </RoundedBox>
   );
 }
@@ -70,14 +70,22 @@ export function PinRow({
       {Array.from({ length: count }, (_, i) => {
         const offset = i * spacing - half;
         return (
-          <mesh
-            key={i}
-            position={axis === 'x' ? [offset, length / 2, 0] : [0, length / 2, offset]}
-            castShadow
-          >
-            <boxGeometry args={[1.6, length, 1.6]} />
-            <meshStandardMaterial color={GOLD} metalness={0.85} roughness={0.3} />
-          </mesh>
+          <group key={i} position={axis === 'x' ? [offset, 0, 0] : [0, 0, offset]}>
+            <RoundedBox
+              args={[2.9, 1.7, 2.9]}
+              radius={0.25}
+              smoothness={2}
+              position={[0, 0.85, 0]}
+              castShadow
+              receiveShadow
+            >
+              <meshPhysicalMaterial color="#151a22" roughness={0.52} clearcoat={0.25} />
+            </RoundedBox>
+            <mesh position={[0, length / 2, 0]} castShadow>
+              <boxGeometry args={[1.6, length, 1.6]} />
+              <meshPhysicalMaterial color={GOLD} metalness={0.88} roughness={0.24} clearcoat={0.35} />
+            </mesh>
+          </group>
         );
       })}
     </group>
@@ -101,8 +109,24 @@ export function Leg({
   const h = Math.max(0.1, from - to);
   return (
     <mesh position={[x, to + h / 2, z]} castShadow>
-      <cylinderGeometry args={[r, r, h, 8]} />
-      <meshStandardMaterial color="#9aa3ad" metalness={0.9} roughness={0.35} />
+      <cylinderGeometry args={[r, r, h, 16]} />
+      <meshPhysicalMaterial color="#a7b0ba" metalness={0.92} roughness={0.28} clearcoat={0.3} />
     </mesh>
+  );
+}
+
+/** Plated mounting hole: a dark bore surrounded by a thin gold annulus. */
+export function MountingHole({ x, z, y, r = 1.6 }: { x: number; z: number; y: number; r?: number }) {
+  return (
+    <group position={[x, y, z]}>
+      <mesh position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[r * 0.72, r * 0.72, 0.24, 20]} />
+        <meshStandardMaterial color="#070b12" roughness={0.95} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[r, Math.max(0.28, r * 0.24), 8, 28]} />
+        <meshPhysicalMaterial color={GOLD} metalness={0.9} roughness={0.26} clearcoat={0.3} />
+      </mesh>
+    </group>
   );
 }

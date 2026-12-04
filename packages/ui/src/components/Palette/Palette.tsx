@@ -17,6 +17,12 @@ import { filterPaletteEntries } from './paletteFilter';
 import { useMarketplaceStore } from '../../store/marketplaceStore';
 import { useT } from '../../i18n';
 import { PartIconTile } from '../parts/PartIcon';
+import { Icon } from '../ui/Icon';
+import { useProjectStore } from '../../store/projectStore';
+import { useSelectionStore } from '../../store/selectionStore';
+import { toast } from '../../store/toastStore';
+import { NODE_H, NODE_W, MCU_NODE } from '../Breadboard/pinLayout';
+import { snappedPlacement } from '../Breadboard/canvasView';
 import {
   CATEGORY_ACCENT,
   CATEGORY_LABEL_KEY,
@@ -73,46 +79,84 @@ export function Palette() {
       })).filter((g) => g.items.length > 0),
     [visible],
   );
-  const onDragStart = (e: React.DragEvent, kind: string) => {
-    // react-konva Stage drag events don't have dataTransfer; we use a window scratch var.
+  const layout = useProjectStore((s) => s.layout);
+  const addPeripheral = useProjectStore((s) => s.addPeripheral);
+  const selectInstance = useSelectionStore((s) => s.selectInstance);
+
+  const onDragStart = (e: React.DragEvent, kind: string): void => {
+    e.dataTransfer?.setData('text/plain', kind);
+    if (e.dataTransfer !== null) e.dataTransfer.effectAllowed = 'copy';
+    // Both canvas renderers read this scratch value; dataTransfer keeps the
+    // drag interoperable with native HTML drop targets as well.
     (window as unknown as { __bb_drag_kind?: string }).__bb_drag_kind = kind;
-    void e;
+  };
+
+  /** Find an open grid cell near the MCU instead of stacking every new part. */
+  const quickPlace = (kind: string): void => {
+    const occupied = (x: number, y: number): boolean =>
+      layout.some((item) =>
+        x < item.x + NODE_W + 18 && x + NODE_W + 18 > item.x &&
+        y < item.y + NODE_H + 18 && y + NODE_H + 18 > item.y,
+      ) || (
+        x < MCU_NODE.x + MCU_NODE.w + 18 && x + NODE_W + 18 > MCU_NODE.x &&
+        y < MCU_NODE.y + MCU_NODE.h + 18 && y + NODE_H + 18 > MCU_NODE.y
+      );
+    let x = 300;
+    let y = 70;
+    outer: for (const rowY of [70, 190, 310, 420]) {
+      for (const colX of [300, 480, 660]) {
+        if (!occupied(colX, rowY)) {
+          x = colX;
+          y = rowY;
+          break outer;
+        }
+      }
+    }
+    const placed = snappedPlacement(x, y, NODE_W, NODE_H);
+    const instanceId = addPeripheral(kind, placed.x, placed.y);
+    selectInstance(instanceId);
+    toast.info(t('canvas.placed', { kind }));
   };
 
   return (
-    <aside className="flex min-h-0 flex-1 flex-col px-2 pt-2.5 pb-2">
-      <div className="flex items-baseline justify-between px-1">
-        <h3 className="text-[13px] font-semibold tracking-tight text-bb-ink">{t('palette.title')}</h3>
-        <span className="rounded-full bg-white px-1.5 py-px text-[10px] tabular-nums text-bb-muted ring-1 ring-bb-line">
+    <aside className="flex min-h-0 flex-1 flex-col bg-white px-3 pb-2 pt-3.5">
+      <div className="flex items-center gap-2 px-0.5">
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-50 text-bb-primary">
+          <Icon name="chip" size={13} />
+        </span>
+        <h3 className="m-0 text-xs font-semibold tracking-tight text-slate-700">{t('palette.title')}</h3>
+        <span className="ml-auto rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium tabular-nums text-bb-muted">
           {visible.length}
         </span>
       </div>
-      <div className="relative mt-2">
+      <div className="relative mt-3">
         <input
-          className="h-8 w-full rounded-md border border-bb-line bg-white pl-7 pr-2 text-xs text-bb-ink outline-none placeholder:text-slate-400 focus:border-bb-primary focus:ring-2 focus:ring-bb-primary/15"
+          className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-8 pr-8 text-[11px] text-bb-ink outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
           value={query}
           placeholder={t('palette.searchPlaceholder')}
           spellCheck={false}
+          aria-label={t('palette.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <svg
-          className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-slate-400"
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden
-        >
-          <circle cx="11" cy="11" r="6" />
-          <path d="m16 16 4 4" />
-        </svg>
+        <Icon name="search" size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        {query !== '' && (
+          <button
+            type="button"
+            className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-slate-400 hover:bg-slate-200/70 hover:text-slate-600"
+            aria-label={t('common.close')}
+            title={t('common.close')}
+            onClick={() => setQuery('')}
+          >
+            <Icon name="close" size={11} />
+          </button>
+        )}
       </div>
-      <p className="px-1 pt-1.5 pb-1 text-[10px] leading-3 text-slate-400">{t('palette.hint')}</p>
+      <p className="mx-0.5 mt-2.5 flex items-center gap-1.5 rounded-lg bg-slate-50 px-2 py-1.5 text-[10px] leading-3 text-bb-muted">
+        <Icon name="plus" size={11} className="shrink-0 text-bb-primary" />
+        {t('palette.hint')}
+      </p>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+      <div className="modern-scroll mt-1 min-h-0 flex-1 overflow-y-auto pr-0.5">
         {groups.map((group) => (
           <section key={group.category} className="pt-1.5 first:pt-0">
             <header className="flex items-center gap-1.5 px-1 pb-0.5 pt-1">
@@ -127,28 +171,31 @@ export function Palette() {
             </header>
             <div className="flex flex-col gap-0.5">
               {group.items.map((row) => (
-                <div
+                <button
                   key={row.kind}
+                  type="button"
                   draggable
                   onDragStart={(e) => onDragStart(e, row.kind)}
-                  title={`${row.kind} v${row.version}`}
-                  className="group flex cursor-grab items-center gap-2 rounded-lg border border-transparent bg-white px-1.5 py-1
-                    shadow-[0_1px_0_rgba(15,23,42,0.03)] transition-all duration-100
-                    hover:border-bb-line hover:shadow-sm active:cursor-grabbing active:scale-[0.985]"
+                  onClick={() => quickPlace(row.kind)}
+                  aria-label={`${t('palette.add')} ${row.name}`}
+                  title={`${row.name} · ${row.kind} v${row.version}`}
+                  className="group flex w-full cursor-grab items-center gap-2.5 rounded-xl border border-transparent bg-white px-2 py-2 text-left
+                    transition-all duration-150 hover:border-indigo-100 hover:bg-indigo-50/40 hover:shadow-sm active:cursor-grabbing active:scale-[0.985]
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bb-primary/30"
                 >
-                  <PartIconTile kind={row.kind} size={29} />
+                  <span className="transition-transform duration-150 group-hover:scale-105"><PartIconTile kind={row.kind} size={32} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-1">
-                      <span className="truncate text-[11px] font-medium leading-4 text-bb-ink">
+                      <span className="truncate text-[11px] font-medium leading-4 text-slate-700">
                         {row.name}
                       </span>
-                      <span className="shrink-0 text-[8.5px] leading-3 text-slate-400 opacity-0 transition-opacity group-hover:opacity-100">
-                        v{row.version}
-                      </span>
                     </span>
-                    <span className="block truncate text-[9.5px] leading-3 text-bb-muted">{row.role}</span>
+                    <span className="mt-0.5 block truncate text-[9.5px] leading-3 text-bb-muted">{row.role}</span>
                   </span>
-                </div>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-400 opacity-0 transition-all group-hover:border-indigo-200 group-hover:bg-indigo-50 group-hover:text-bb-primary group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <Icon name="plus" size={10} />
+                  </span>
+                </button>
               ))}
             </div>
           </section>

@@ -20,6 +20,15 @@ describe('simulationStore (P2.6 speed)', () => {
     expect(useSimulationStore.getState().speed).toBe(4);
   });
 
+  it('clearUart() empties only the visible serial buffer', () => {
+    const st = useSimulationStore.getState();
+    st.setStatus('running');
+    st.appendUart('Hello ESP32');
+    useSimulationStore.getState().clearUart();
+    expect(useSimulationStore.getState().uart).toBe('');
+    expect(useSimulationStore.getState().status).toBe('running');
+  });
+
   it('clear() resets speed alongside status/uart/snapshots', () => {
     const st = useSimulationStore.getState();
     st.setSpeed(0.25);

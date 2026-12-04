@@ -1,7 +1,7 @@
 // PRD: §4, §F-BB — Top-level layout. One TopBar row over a main row of three
 // columns (palette+catalog | breadboard canvas | right panel), with the
 // collapsible BottomDock beneath and a global ToastHost overlay.
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { RenderSnapshot } from '@breadesp/peripherals';
 import { useSimulationStore } from './store/simulationStore';
 import { sharedBuzzerEngine, toneFromSnapshot } from './audio/BuzzerAudio';
@@ -20,6 +20,8 @@ import { ToastHost } from './components/Toast/ToastHost';
 
 export function App() {
   const netlist = useProjectStore((s) => s.netlist);
+  const [paletteOpen, setPaletteOpen] = useState(true);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
 
   useEffect(() => {
     // Subscribe to peripheral snapshots (Bridge -> UI).
@@ -77,32 +79,25 @@ export function App() {
   }, []);
 
   return (
-    <div style={layout}>
-      {/* T3.2/T3.7: one TopBar row replaces the header + three stacked toolbars. */}
-      <TopBar />
-      <div style={main}>
-        <div style={leftCol}>
-          <Palette />
-          <Marketplace />
-        </div>
+    <div className="app-shell">
+      <TopBar
+        paletteOpen={paletteOpen}
+        inspectorOpen={inspectorOpen}
+        onTogglePalette={() => setPaletteOpen((open) => !open)}
+        onToggleInspector={() => setInspectorOpen((open) => !open)}
+      />
+      <main className="app-main">
+        {paletteOpen && (
+          <div className="app-left-panel side-panel w-[236px] shrink-0">
+            <Palette />
+            <Marketplace />
+          </div>
+        )}
         <BreadboardHost />
-        {/* T4.4: right column = Properties / Debug tabs (Inspector inside). */}
-        <RightPanel />
-      </div>
-      {/* T3.6: toggleable, collapsible dock hosts the four instrument panels. */}
+        {inspectorOpen && <RightPanel />}
+      </main>
       <BottomDock />
       <ToastHost />
     </div>
   );
 }
-
-const layout: React.CSSProperties = { display: 'flex', flexDirection: 'column', height: '100vh', fontFamily: 'system-ui, sans-serif' };
-const main: React.CSSProperties = { display: 'flex', flex: 1, minHeight: 0 };
-// P5.2: the left column stacks the palette over the local peripheral catalog.
-const leftCol: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  width: 200,
-  minHeight: 0,
-  borderRight: '1px solid #ccc',
-};

@@ -16,12 +16,14 @@ function PinCap({ position, color }: { position: [number, number, number]; color
   return (
     <mesh position={position} castShadow>
       <sphereGeometry args={[1.8, 12, 10]} />
-      <meshStandardMaterial
+      <meshPhysicalMaterial
         color={color}
         emissive={color}
-        emissiveIntensity={0.45}
+        emissiveIntensity={0.5}
         metalness={0.55}
-        roughness={0.35}
+        roughness={0.25}
+        clearcoat={0.6}
+        clearcoatRoughness={0.15}
       />
     </mesh>
   );
@@ -41,7 +43,7 @@ function PendingWire() {
     <>
       <mesh position={[anchor[0], anchor[1] + 0.4, anchor[2]]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[5.5, 7.5, 24]} />
-        <meshBasicMaterial color="#2563eb" transparent opacity={0.9} side={DoubleSide} />
+        <meshBasicMaterial color="#4f46e5" transparent opacity={0.9} side={DoubleSide} />
       </mesh>
       {end !== null && (
         <QuadraticBezierLine

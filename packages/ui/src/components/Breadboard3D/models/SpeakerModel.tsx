@@ -14,7 +14,7 @@ export function SpeakerModel({ pins = 4, level = 0 }: Partial<PartModelProps>) {
       {/* Basket. */}
       <mesh position={[0, 7, 0]} castShadow>
         <cylinderGeometry args={[15, 15, 4, 40]} />
-        <meshStandardMaterial color="#14181d" roughness={0.65} />
+        <meshPhysicalMaterial color="#14181d" roughness={0.5} clearcoat={0.3} />
       </mesh>
       {/* Cone: wide at the top, narrow at the voice coil. */}
       <mesh position={[0, 10, 0]} castShadow>

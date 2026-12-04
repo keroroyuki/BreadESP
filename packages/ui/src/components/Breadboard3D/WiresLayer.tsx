@@ -1,12 +1,14 @@
 // 3D wiring: the netlist's wires as slack cables, now selectable/deletable in 3D
 // (step 4) with the same click semantics as the 2D canvas: first click selects,
-// clicking the selected wire deletes it.
+// clicking the selected wire deletes it. Cable colour follows the signal family
+// of its endpoint so I2C, SPI, audio and GPIO wiring can be told apart at a glance.
 import { QuadraticBezierLine } from '@react-three/drei';
 import { useProjectStore } from '../../store/projectStore';
 import { useSelectionStore } from '../../store/selectionStore';
 import { toast } from '../../store/toastStore';
 import { tNow } from '../../i18n';
-import { endpointAnchor, type Vec3 } from './wiring/anchors';
+import { endpointAnchor, endpointRole, type Vec3 } from './wiring/anchors';
+import { pinRoleColor } from './wiring/pinRows3d';
 
 export function WiresLayer() {
   const netlist = useProjectStore((s) => s.netlist);
@@ -41,14 +43,15 @@ export function WiresLayer() {
           (a[2] + b[2]) / 2,
         ];
         const selected = selectedWireId === w.id;
+        const role = endpointRole(w.from, layout) ?? endpointRole(w.to, layout);
         return (
           <QuadraticBezierLine
             key={w.id}
             start={a}
             end={b}
             mid={mid}
-            color={selected ? '#dc2626' : '#475569'}
-            lineWidth={selected ? 4 : 2.4}
+            color={selected ? '#dc2626' : role === null ? '#475569' : pinRoleColor(role)}
+            lineWidth={selected ? 4.5 : 3.2}
             onPointerDown={(e) => {
               e.stopPropagation();
               pickWire(w.id);

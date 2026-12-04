@@ -20,14 +20,16 @@ export function ScreenPlate({ width, depth, y, texture }: ScreenPlateProps) {
   return (
     <mesh position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[width, depth]} />
-      <meshStandardMaterial
+      <meshPhysicalMaterial
         color={lit ? '#ffffff' : '#020409'}
         map={texture}
         emissiveMap={texture}
         emissive={lit ? '#ffffff' : '#0b1726'}
         emissiveIntensity={lit ? 1.15 : 0.55}
-        roughness={0.15}
-        metalness={0.2}
+        roughness={0.08}
+        metalness={0.12}
+        clearcoat={1}
+        clearcoatRoughness={0.05}
         toneMapped={false}
       />
     </mesh>

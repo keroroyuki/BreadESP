@@ -16,8 +16,8 @@ export function Select({ block = false, className = '', children, ...rest }: Sel
   return (
     <span className={`relative inline-flex items-center ${block ? 'w-full min-w-0' : ''}`}>
       <select
-        className={`h-7 cursor-pointer appearance-none rounded border border-bb-line bg-white pl-2 pr-6 text-xs text-bb-ink
-          transition-colors hover:border-slate-400 focus:border-bb-primary focus:outline-none
+        className={`h-8 cursor-pointer appearance-none rounded-lg border border-slate-200 bg-slate-50/80 pl-2.5 pr-7 text-[11px] text-bb-ink
+          transition-colors hover:border-slate-300 hover:bg-white focus:border-indigo-300 focus:bg-white focus:outline-none
           disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-bb-muted
           ${block ? 'w-full min-w-0' : ''} ${className}`}
         {...rest}
