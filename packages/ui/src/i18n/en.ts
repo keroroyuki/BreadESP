@@ -278,6 +278,20 @@ export const en = {
   'wizard.tpl.oled.desc': 'A 128×64 OLED on the chip default I2C pins.',
   'wizard.error.dirRequired': 'Pick a project directory first.',
   'wizard.error.templateUnavailable': 'Template "{template}" is not available for {chip}.',
+
+  // first-run welcome (onboarding P0)
+  'welcome.title': 'Welcome to BreadESP',
+  'welcome.subtitle': 'No paths to configure — one click and your first LED blinks.',
+  'welcome.step1': 'We create a demo project under Documents / BreadESP / demos for you.',
+  'welcome.step2': 'The demo already has an LED wired up and ships a ready-to-run firmware.',
+  'welcome.step3': 'The simulation starts on its own, and you will see it blink on the 3D breadboard.',
+  'welcome.start': 'Start the demo',
+  'welcome.starting': 'Preparing…',
+  'welcome.skip': 'I will build it myself',
+  'welcome.started': 'Demo running — the LED should be blinking now.',
+  'welcome.error.qemu': 'No simulation engine found. Run pnpm fetch-qemu first, or use the installer that bundles it.',
+  'welcome.error.firmware': 'The demo firmware does not match the chip or is corrupted. Reinstall the app.',
+  'welcome.error.generic': 'The demo could not start. See the details below.',
 } as const;
 
 export type MessageKey = keyof typeof en;

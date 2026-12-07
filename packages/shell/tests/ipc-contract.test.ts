@@ -59,6 +59,7 @@ const EXPECTED_INVOKE_CHANNELS = [
   'proj:new', 'proj:open', 'proj:save', 'proj:saveAs', 'proj:close',
   'proj:linkExternal', 'proj:unlinkExternal', 'proj:scanExternal', 'proj:importExternal',
   'proj:listExamples', 'proj:importFirmware', 'proj:importFirmwareFile',
+  'proj:createDemo',
   'bb:applyNetlist', 'bb:getNetlist',
   'per:driveInput', 'per:captureChunk', 'per:rotateKnob',
   'per:catalogScan', 'per:catalogLoad',

@@ -277,4 +277,18 @@ export const zh: Record<MessageKey, string> = {
   'wizard.tpl.oled.desc': '一块 128×64 OLED，接在芯片默认的 I2C 引脚上。',
   'wizard.error.dirRequired': '请先填写工程目录。',
   'wizard.error.templateUnavailable': '模板「{template}」不适用于 {chip}。',
+
+  // first-run welcome (onboarding P0)
+  'welcome.title': '欢迎使用 BreadESP',
+  'welcome.subtitle': '不用配置任何路径，点一下就能看到第一颗 LED 闪烁。',
+  'welcome.step1': '我们会在「文档 / BreadESP / demos」下为你新建一个示例工程。',
+  'welcome.step2': '示例已经接好一颗 LED，并附带可直接运行的固件。',
+  'welcome.step3': '仿真会自动启动，你会在 3D 面包板上看到它开始闪烁。',
+  'welcome.start': '开始体验',
+  'welcome.starting': '正在准备…',
+  'welcome.skip': '我自己搭',
+  'welcome.started': '示例已启动：LED 应该开始闪烁了。',
+  'welcome.error.qemu': '没有找到仿真引擎。请先运行 pnpm fetch-qemu，或改用带引擎的安装包。',
+  'welcome.error.firmware': '示例固件与芯片不匹配或已损坏，请重新安装应用。',
+  'welcome.error.generic': '示例启动失败，请查看下方详情。',
 };
