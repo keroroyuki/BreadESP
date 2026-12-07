@@ -291,4 +291,21 @@ export const zh: Record<MessageKey, string> = {
   'welcome.error.qemu': '没有找到仿真引擎。请先运行 pnpm fetch-qemu，或改用带引擎的安装包。',
   'welcome.error.firmware': '示例固件与芯片不匹配或已损坏，请重新安装应用。',
   'welcome.error.generic': '示例启动失败，请查看下方详情。',
+
+  // step-by-step guide (onboarding P1)
+  'guide.title': '上手引导',
+  'guide.progress': '{done}/{total}',
+  'guide.collapse': '收起引导',
+  'guide.expand': '展开引导',
+  'guide.dismiss': '不再显示引导',
+  'guide.step.project': '新建或打开一个工程',
+  'guide.hint.project': '点击顶部「新建」，选择芯片和模板即可。',
+  'guide.step.part': '添加一个器件',
+  'guide.hint.part': '单击左侧元件库中的器件，它会自动放到面包板上。',
+  'guide.step.wire': '用导线连接器件',
+  'guide.hint.wire': '点击器件的一个引脚，再点击 MCU 的 GPIO 引脚。',
+  'guide.step.firmware': '导入固件',
+  'guide.hint.firmware': '在顶部「固件」里选一个内置示例，或导入自己的 .elf。',
+  'guide.step.run': '运行仿真',
+  'guide.hint.run': '点击顶部「运行」，看你的电路开始工作。',
 };
