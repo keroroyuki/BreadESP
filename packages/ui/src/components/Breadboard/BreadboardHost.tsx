@@ -13,7 +13,10 @@ import { useViewModeStore } from '../../store/viewModeStore';
 import { useProjectStore } from '../../store/projectStore';
 import { Icon } from '../ui/Icon';
 import { BreadboardCanvas } from './BreadboardCanvas';
+import { EmptyGuide } from './EmptyGuide';
 import { ViewModeToggle } from '../Breadboard3D/ViewModeToggle';
+import { GuidePanel } from '../Guide/GuidePanel';
+import { useGuide } from '../Guide/useGuide';
 
 const Canvas3D = lazy(async () => {
   const module = await import('../Breadboard3D/Canvas3D');
@@ -25,6 +28,7 @@ export function BreadboardHost() {
   const chip = useProjectStore((s) => s.netlist.chip);
   const partCount = useProjectStore((s) => s.netlist.peripherals.length);
   const wireCount = useProjectStore((s) => s.netlist.wires.length);
+  const { emptyGuideVisible } = useGuide();
   const t = useT();
   return (
     <section style={host} className="bg-white">
@@ -57,6 +61,18 @@ export function BreadboardHost() {
             <Canvas3D />
           </Suspense>
         )}
+        {/* The empty-board card used to render inside the 2D canvas only, which
+            left the default view (3D) with no guidance at all on a blank
+            board. Mounted here it covers both views; useGuide keeps it from
+            competing with the guide panel, whose five steps already include
+            the card's three. */}
+        {emptyGuideVisible && <EmptyGuide />}
+        {/* Onboarding P1: a live checklist over the canvas area. It reads real
+            state and hides itself once every step is satisfied, so it never
+            needs a "next" button — and it must live here rather than inside
+            either canvas, because the default view is 3D and switching views
+            must not make the guide disappear. */}
+        <GuidePanel />
       </div>
     </section>
   );

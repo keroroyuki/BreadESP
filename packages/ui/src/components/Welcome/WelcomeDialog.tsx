@@ -11,56 +11,32 @@
 import { useEffect, useState } from 'react';
 import { bridge } from '../../ipc/bridge';
 import { useProjectStore } from '../../store/projectStore';
+import { useOnboardingStore } from '../../store/onboardingStore';
 import { toast } from '../../store/toastStore';
-import { useT, type StringStorage } from '../../i18n';
+import { useT } from '../../i18n';
 import { Button } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { runSimulation } from '../TopBar/simRun';
-import {
-  DEMO_ID,
-  demoErrorHint,
-  loadOnboarding,
-  saveOnboarding,
-  shouldShowWelcome,
-  type OnboardingState,
-} from './welcomeState';
-
-/** localStorage as a StringStorage, or undefined when the DOM has none. */
-function domStorage(): StringStorage | undefined {
-  try {
-    if (typeof localStorage === 'undefined') return undefined;
-    return localStorage;
-  } catch {
-    return undefined;
-  }
-}
-
-const NO_STORAGE: StringStorage = { getItem: () => null, setItem: () => {} };
+import { DEMO_ID, demoErrorHint, shouldShowWelcome } from './welcomeState';
 
 export function WelcomeDialog() {
   const t = useT();
   const dir = useProjectStore((s) => s.dir);
-  // Read once at mount: the dialog is a startup affordance, so a mid-session
-  // preference change must not pop it back open.
-  const [onboarding, setOnboarding] = useState<OnboardingState>(() =>
-    loadOnboarding(domStorage() ?? NO_STORAGE),
-  );
+  // Shared with the P1 guide panel: dismissing here must not leave the guide
+  // believing the welcome dialog is still up (and vice versa).
+  const dismissed = useOnboardingStore((s) => s.dismissed);
+  const dismissWelcome = useOnboardingStore((s) => s.dismissWelcome);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errorHint, setErrorHint] = useState<string | null>(null);
 
-  const open = shouldShowWelcome({ dir, onboarding });
-
-  const persist = (next: OnboardingState): void => {
-    setOnboarding(next);
-    saveOnboarding(domStorage() ?? NO_STORAGE, next);
-  };
+  const open = shouldShowWelcome({ dir, onboarding: { dismissed, guideDismissed: false } });
 
   // Escape / backdrop / Skip all mean the same thing: stop showing this.
   // Blocked while a demo is being created so a stray click cannot orphan it.
   const onSkip = (): void => {
     if (busy) return;
-    persist({ dismissed: true });
+    dismissWelcome();
   };
 
   useEffect(() => {

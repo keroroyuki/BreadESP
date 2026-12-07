@@ -292,6 +292,23 @@ export const en = {
   'welcome.error.qemu': 'No simulation engine found. Run pnpm fetch-qemu first, or use the installer that bundles it.',
   'welcome.error.firmware': 'The demo firmware does not match the chip or is corrupted. Reinstall the app.',
   'welcome.error.generic': 'The demo could not start. See the details below.',
+
+  // step-by-step guide (onboarding P1)
+  'guide.title': 'Getting started',
+  'guide.progress': '{done}/{total}',
+  'guide.collapse': 'Collapse the guide',
+  'guide.expand': 'Expand the guide',
+  'guide.dismiss': 'Stop showing the guide',
+  'guide.step.project': 'Create or open a project',
+  'guide.hint.project': 'Press "New" in the top bar and pick a chip and template.',
+  'guide.step.part': 'Add a part',
+  'guide.hint.part': 'Click a part in the library on the left — it lands on the board for you.',
+  'guide.step.wire': 'Wire the part up',
+  'guide.hint.wire': 'Click one of the part pins, then an MCU GPIO pin.',
+  'guide.step.firmware': 'Import firmware',
+  'guide.hint.firmware': 'Open "Firmware" in the top bar and pick a bundled example, or import your own .elf.',
+  'guide.step.run': 'Run the simulation',
+  'guide.hint.run': 'Press "Run" in the top bar and watch your circuit come alive.',
 } as const;
 
 export type MessageKey = keyof typeof en;

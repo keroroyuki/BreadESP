@@ -32,7 +32,6 @@ import {
 } from './canvasView';
 import { WORLD_W, WORLD_H } from './worldSize';
 import { CanvasToolbar } from './CanvasToolbar';
-import { EmptyGuide } from './EmptyGuide';
 import { isEditableTarget } from '../HelpDialog/shortcuts';
 import { adjustSht30 } from './sensorDraft';
 import { describeGenericSnapshot } from './genericNode';
@@ -983,7 +982,6 @@ export function BreadboardCanvas() {
           )}
         </Layer>
       </Stage>
-      {layout.length === 0 && <EmptyGuide />}
       <CanvasToolbar size={size} />
     </div>
   );

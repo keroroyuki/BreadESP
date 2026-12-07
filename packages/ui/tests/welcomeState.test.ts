@@ -29,8 +29,14 @@ describe('parseOnboarding', () => {
   });
 
   it('round-trips a serialized state', () => {
-    expect(parseOnboarding(serializeOnboarding({ dismissed: true }))).toEqual({ dismissed: true });
-    expect(parseOnboarding(serializeOnboarding({ dismissed: false }))).toEqual({ dismissed: false });
+    expect(parseOnboarding(serializeOnboarding({ dismissed: true, guideDismissed: false }))).toEqual({
+      dismissed: true,
+      guideDismissed: false,
+    });
+    expect(parseOnboarding(serializeOnboarding({ dismissed: false, guideDismissed: true }))).toEqual({
+      dismissed: false,
+      guideDismissed: true,
+    });
   });
 
   it('degrades to not-dismissed on corrupted or non-object values', () => {
@@ -43,16 +49,46 @@ describe('parseOnboarding', () => {
   it('only accepts a real boolean true as dismissed', () => {
     expect(parseOnboarding('{"dismissed":"true"}')).toEqual(DEFAULT_ONBOARDING);
     expect(parseOnboarding('{"dismissed":1}')).toEqual(DEFAULT_ONBOARDING);
-    expect(parseOnboarding('{"dismissed":true}')).toEqual({ dismissed: true });
+    expect(parseOnboarding('{"dismissed":true}')).toEqual({
+      dismissed: true,
+      guideDismissed: false,
+    });
+  });
+
+  it('reads the two flags independently', () => {
+    expect(parseOnboarding('{"dismissed":true,"guideDismissed":true}')).toEqual({
+      dismissed: true,
+      guideDismissed: true,
+    });
+    expect(parseOnboarding('{"dismissed":false,"guideDismissed":true}')).toEqual({
+      dismissed: false,
+      guideDismissed: true,
+    });
+  });
+
+  it('loads a P0-era value that predates guideDismissed', () => {
+    // P0 wrote only `dismissed`; such a value must still load and must leave
+    // the P1 guide visible rather than silently hiding it.
+    expect(parseOnboarding('{"v":1,"dismissed":true}')).toEqual({
+      dismissed: true,
+      guideDismissed: false,
+    });
+  });
+
+  it('only accepts a real boolean true as guideDismissed', () => {
+    expect(parseOnboarding('{"guideDismissed":"true"}')).toEqual(DEFAULT_ONBOARDING);
+    expect(parseOnboarding('{"guideDismissed":1}')).toEqual(DEFAULT_ONBOARDING);
   });
 });
 
 describe('onboarding persistence', () => {
   it('saves and loads round-trip under the versioned key', () => {
     const s = fakeStorage();
-    saveOnboarding(s, { dismissed: true });
-    expect(s.data.get(ONBOARDING_STORAGE_KEY)).toBe(serializeOnboarding({ dismissed: true }));
-    expect(loadOnboarding(s)).toEqual({ dismissed: true });
+    saveOnboarding(s, { dismissed: true, guideDismissed: true });
+    expect(s.data.get(ONBOARDING_STORAGE_KEY)).toBe(
+      serializeOnboarding({ dismissed: true, guideDismissed: true }),
+    );
+    expect(loadOnboarding(s)).toEqual({ dismissed: true, guideDismissed: true });
   });
 
   it('a throwing getItem is treated as nothing stored', () => {
@@ -72,21 +108,25 @@ describe('onboarding persistence', () => {
         throw new Error('quota');
       },
     };
-    expect(() => saveOnboarding(broken, { dismissed: true })).not.toThrow();
+    expect(() => saveOnboarding(broken, { dismissed: true, guideDismissed: false })).not.toThrow();
   });
 });
 
 describe('shouldShowWelcome', () => {
   it('shows only on a cold start with nothing open', () => {
-    expect(shouldShowWelcome({ dir: null, onboarding: { dismissed: false } })).toBe(true);
+    expect(shouldShowWelcome({ dir: null, onboarding: { dismissed: false, guideDismissed: false } })).toBe(true);
   });
 
   it('never shows while a project is open — demo or not', () => {
-    expect(shouldShowWelcome({ dir: '/tmp/demo', onboarding: { dismissed: false } })).toBe(false);
+    expect(shouldShowWelcome({ dir: '/tmp/demo', onboarding: { dismissed: false, guideDismissed: false } })).toBe(false);
   });
 
   it('never shows once dismissed', () => {
-    expect(shouldShowWelcome({ dir: null, onboarding: { dismissed: true } })).toBe(false);
+    expect(shouldShowWelcome({ dir: null, onboarding: { dismissed: true, guideDismissed: false } })).toBe(false);
+  });
+
+  it('ignores the guide flag — dismissing the guide is not dismissing the dialog', () => {
+    expect(shouldShowWelcome({ dir: null, onboarding: { dismissed: false, guideDismissed: true } })).toBe(true);
   });
 });
 
