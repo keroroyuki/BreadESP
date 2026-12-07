@@ -1,5 +1,7 @@
 // PRD: §6.6 — IPC handler registration. Bridges renderer calls to Bridge services.
 import { ipcMain, dialog, type BrowserWindow } from 'electron';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { chipKindSchema } from '@breadesp/netlist';
 import type { ChipKind, LayoutFile, Netlist } from '@breadesp/netlist';
 import type { ProjectManager } from '../project/ProjectManager.js';
@@ -10,6 +12,7 @@ import type { PluginCatalog } from '../peripherals/PluginCatalog.js';
 import type { DBusChannel } from '../qemu/DBusChannel.js';
 import { resolveQemu } from '../qemu/resolveQemu.js';
 import { listExampleFirmware } from '../project/examples.js';
+import { DEFAULT_DEMO_ID, DEMO_DIR_ATTEMPTS, demoDirName, findDemo } from '../project/demo.js';
 
 export interface HandlerDeps {
   project: ProjectManager;
@@ -24,6 +27,13 @@ export interface HandlerDeps {
    */
   dbus?: DBusChannel;
   win?: BrowserWindow;
+  /**
+   * Onboarding P0: parent directory for one-click demo projects. Injected
+   * rather than read from `app.getPath` here so this module keeps importing
+   * only ipcMain/dialog from electron (main.ts owns the app lifecycle).
+   * Absent in unit tests — `proj:createDemo` then fails with [BB-133].
+   */
+  demosRoot?: () => string;
 }
 
 export async function registerIpcHandlers(deps: HandlerDeps): Promise<void> {
@@ -197,6 +207,52 @@ export async function registerIpcHandlers(deps: HandlerDeps): Promise<void> {
   // absolute path under contextIsolation); both paths run the [BB-101]
   // architecture gate inside ProjectManager.importFirmware.
   ipcMain.handle('proj:listExamples', async () => listExampleFirmware());
+  // Onboarding P0: one-click demo. The renderer sends only a registry id — the
+  // directory is chosen here, because under contextIsolation the renderer can
+  // neither read app paths nor be trusted to pick a safe one. Everything the
+  // first-run user would otherwise have to type (folder, chip, template,
+  // firmware) is decided main-side, so the flow needs zero path input.
+  ipcMain.handle('proj:createDemo', async (_e, p?: { demoId?: string }) => {
+    const demoId = p?.demoId ?? DEFAULT_DEMO_ID;
+    if (typeof demoId !== 'string' || demoId.length === 0) {
+      throw new Error('[BB-133] invalid proj:createDemo payload (demoId)');
+    }
+    const demo = findDemo(demoId);
+    if (demo === undefined) {
+      throw new Error(`[BB-133] unknown demo "${demoId}"`);
+    }
+    const root = deps.demosRoot?.();
+    if (root === undefined || root === '') {
+      throw new Error('[BB-133] demo directory is not configured in this build');
+    }
+    // The bundled firmware is looked up by name AND chip: a renamed or
+    // wrong-arch fixture must fail here, not after the project is on disk.
+    const firmware = listExampleFirmware().find((f) => f.name === demo.firmware && f.chip === demo.chip);
+    if (firmware === undefined) {
+      throw new Error(`[BB-134] demo "${demo.id}" needs bundled firmware ${demo.firmware} for ${demo.chip}, which is missing`);
+    }
+    // ProjectManager refuses to clobber an existing project ([BB-124]), so pick
+    // the first free name; two demos started in the same second get -2, -3, …
+    const now = Date.now();
+    let dir: string | null = null;
+    for (let attempt = 0; attempt < DEMO_DIR_ATTEMPTS; attempt++) {
+      const candidate = join(root, demoDirName(demo.id, now, attempt));
+      if (!existsSync(join(candidate, 'meta.json'))) {
+        dir = candidate;
+        break;
+      }
+    }
+    if (dir === null) {
+      throw new Error(`[BB-134] could not find a free demo directory under ${root}`);
+    }
+    await project.newProject(dir, { chip: demo.chip, template: demo.template });
+    // importFirmware runs the [BB-101] architecture gate against the saved
+    // netlist's chip, so a demo can never end up with a mismatched ELF.
+    await project.importFirmware(firmware.path);
+    // Re-open so the returned ProjectData carries firmwareElf — newProject
+    // returned before the ELF existed.
+    return project.openProject(dir);
+  });
   ipcMain.handle('proj:importFirmware', async (_e, p: { elfPath: string }) => {
     if (typeof p?.elfPath !== 'string' || p.elfPath.length === 0) {
       throw new Error('[BB-130] invalid proj:importFirmware payload (elfPath)');

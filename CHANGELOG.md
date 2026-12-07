@@ -7,6 +7,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), adhering to [Se
 
 ### Added
 - feat: 3D input parts are operable in the 3D view — click a button, click a knob (Shift reverses), double-click the microphone to record — plus camera zoom, top view and reset controls (#15)
+- feat: first-run onboarding — a welcome dialog on cold start creates a ready-to-run blink demo in one click (`proj:createDemo` picks the folder, builds the `blink-led` template and imports the bundled `blink.elf` main-side, so the flow needs zero path input), then starts the simulation so the LED blinks on the 3D board. Demos land in `Documents/BreadESP/demos/`; "I'll build it myself" dismisses the dialog for good (persisted under `breadesp.onboarding.v1`), and a failed start names the next action (missing QEMU / firmware mismatch) instead of only echoing the Bridge error
 
 ### Changed
 - feat: unified workbench chrome — global reset and design tokens, collapsible side panels, click-to-add palette, restyled serial console with auto-scroll/clear/send state; 3D part materials now read as plastic/metal/glass/PCB, labels and selection rings size per part, wires colour by signal role (#15)

@@ -127,6 +127,10 @@ const api = {
     importExternal: (p?: { elfPath?: string }) => ipcRenderer.invoke('proj:importExternal', p) as Promise<string>,
     // P6.1 (PRD §F-PROJ-1): bundled examples + native file picker imports.
     listExamples: () => ipcRenderer.invoke('proj:listExamples') as Promise<ExampleFirmware[]>,
+    // Onboarding P0: create + open a ready-to-run demo project. The main side
+    // picks the directory and validates everything, so the returned
+    // ProjectData is safe to hydrate (same boundary note as `new`/`open`).
+    createDemo: (p?: { demoId?: string }) => ipcRenderer.invoke('proj:createDemo', p) as Promise<ProjectData>,
     importFirmware: (p: { elfPath: string }) => ipcRenderer.invoke('proj:importFirmware', p) as Promise<string>,
     importFirmwareFile: () => ipcRenderer.invoke('proj:importFirmwareFile') as Promise<string | null>,
   },

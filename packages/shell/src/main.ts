@@ -45,7 +45,12 @@ async function bootstrap() {
   // window must exist before them: every Bridge -> UI push (sim:status/uart,
   // per:snapshot, dbg:*) forwards through deps.win.webContents.send — without
   // it the pushes are silently dropped and the UI never hears the sim.
-  await registerIpcHandlers({ project, qemu, gdb, peripherals, catalog, dbus, win });
+  await registerIpcHandlers({
+    project, qemu, gdb, peripherals, catalog, dbus, win,
+    // Onboarding P0: demos land in a visible, user-editable place rather than
+    // a temp dir the user can never find. ProjectManager mkdir -p's it.
+    demosRoot: () => join(app.getPath('documents'), 'BreadESP', 'demos'),
+  });
 
   // Dev: load Vite dev server; Prod: load built index.html.
   if (process.env.VITE_DEV_SERVER_URL) {

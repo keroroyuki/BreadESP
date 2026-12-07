@@ -17,6 +17,7 @@ import { RightPanel } from './components/RightPanel/RightPanel';
 import { TopBar } from './components/TopBar/TopBar';
 import { BottomDock } from './components/BottomDock/BottomDock';
 import { ToastHost } from './components/Toast/ToastHost';
+import { WelcomeDialog } from './components/Welcome/WelcomeDialog';
 
 export function App() {
   const netlist = useProjectStore((s) => s.netlist);
@@ -98,6 +99,9 @@ export function App() {
       </main>
       <BottomDock />
       <ToastHost />
+      {/* Onboarding P0: renders only on a cold start (no project open and not
+          dismissed); it returns null otherwise, so the workbench is untouched. */}
+      <WelcomeDialog />
     </div>
   );
 }

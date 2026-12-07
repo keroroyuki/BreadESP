@@ -195,6 +195,12 @@ interface BridgeApi {
     importExternal: (p?: { elfPath?: string }) => Promise<string>;
     /** P6.1 (PRD §F-PROJ-1): bundled example firmware (golden fixtures). */
     listExamples: () => Promise<ExampleFirmware[]>;
+    /**
+     * Onboarding P0: one-click demo — the Bridge picks the directory, builds
+     * the template board and imports the bundled firmware. Resolves to the
+     * opened project, firmware included, so the caller can Run immediately.
+     */
+    createDemo: (p?: { demoId?: string }) => Promise<ProjectData>;
     /** Import an arbitrary .elf path (e.g. an example) as firmware.elf; arch-gated. */
     importFirmware: (p: { elfPath: string }) => Promise<string>;
     /** Native file picker import; null when the user canceled. */
