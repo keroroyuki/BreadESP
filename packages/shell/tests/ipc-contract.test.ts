@@ -130,7 +130,17 @@ const project = {
 };
 const peripherals = { applyNetlist: vi.fn(), driveInput: vi.fn(), feedCapture: vi.fn(), driveRotate: vi.fn(), on: vi.fn() };
 const catalog = { scan: vi.fn(), load: vi.fn(), getRootDir: vi.fn() };
-const win = { webContents: { send: (channel: string, payload: unknown) => { state.sends.push({ channel, payload }); } } };
+// A live window: pushToRenderer consults isDestroyed() on the window and on its
+// webContents before sending, so the stub must model both (a real BrowserWindow
+// always has them). Destroyed-window behaviour is covered in
+// handlers-destroyed-window.test.ts.
+const win = {
+  isDestroyed: () => false,
+  webContents: {
+    isDestroyed: () => false,
+    send: (channel: string, payload: unknown) => { state.sends.push({ channel, payload }); },
+  },
+};
 
 /** Extract the callback handlers.ts registered for a stub service event. */
 function listenerFor(service: { on: Mock }, event: string): (payload: unknown) => void {
