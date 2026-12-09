@@ -19,14 +19,34 @@ bottom row holds the serial console, screen view, oscilloscope and waveform gene
 The blink example project: an LED on GPIO2 while the simulation runs, with the serial console
 printing the firmware's `Hello ESP32` in real time.
 
+## What's new in v0.3.0
+
+- **One-click first-run demo** — the welcome dialog creates a wired blink project, imports the bundled
+  firmware and starts the simulation in a single click; no paths to type.
+- **State-driven five-step guide** — the corner panel ticks a step only when the real project state
+  satisfies it, and un-ticks it again when the state regresses. There is no "next" button to click through.
+- **Operable 3D inputs** — click a button, click a knob (Shift reverses), double-click the microphone to
+  record, plus new camera zoom, top-view and reset controls.
+- **Quit no longer errors out** — closing the window mid-simulation stops QEMU and GDB, disposes the
+  peripheral models and drops pushes to a destroyed renderer, instead of popping an undismissable error dialog.
+
+Full notes: [CHANGELOG.md](CHANGELOG.md) · [release page](https://github.com/keroroyuki/BreadESP/releases/latest)
+
 ## Features
 
-- **Virtual breadboard**: drag to place parts, wire pin to pin, delete and clear, undo/redo (20 steps);
-  the netlist (logic) and the layout (visual) persist separately; save / open / save-as projects.
+- **Virtual breadboard**: drag or click to place parts, wire pin to pin, delete and clear, undo/redo
+  (20 steps); the netlist (logic) and the layout (visual) persist separately; save / open / save-as projects.
 - **3D modelled view**: the same board switches between 2D and 3D; every part has a recognisable
-  procedural 3D model, with drag-to-rotate camera, drag-to-move parts (grid snapping), in-3D pin
-  wiring and live state (LED glow, screen contents, microphone LIVE) — sharing one netlist and
-  layout with 2D.
+  procedural 3D model, with drag-to-rotate camera, zoom / top-view / reset controls, drag-to-move parts
+  (grid snapping), in-3D pin wiring and live state (LED glow, screen contents, microphone LIVE) —
+  sharing one netlist and layout with 2D. Input parts are operable inside the 3D view: click a button,
+  click a knob (Shift reverses), double-click the microphone to record.
+- **Onboarding for first-time users**: the welcome dialog builds a ready-to-run blink demo in one click
+  (project, wiring, bundled firmware and auto-start), and a five-step guide panel in the canvas corner
+  follows the real project state — a step ticks only when the application actually reaches it, and
+  un-ticks when the state regresses.
+- **Modern workbench chrome**: collapsible side panels, a click-to-add palette, a restyled serial console
+  (auto-scroll / clear / send), per-panel dock toggles and a 中文 / English switch.
 - **Real simulation**: QEMU-ESP32 executes real Xtensa firmware for ESP32 / ESP32-S3 / ESP32-C3 / ESP32-C6;
   the logical clock scales from 0.1x to 10x.
 - **Debugging**: GDB breakpoints (function / address / conditional / hardware watchpoints), stepping,
@@ -47,11 +67,17 @@ printing the firmware's `Hello ESP32` in real time.
 
 Download `BreadESP-Setup-*.exe` from [GitHub Releases](https://github.com/keroroyuki/BreadESP/releases/latest)
 and double-click to install — the installer bundles the breadesp-dbus device build of QEMU and the
-example firmware, so **no Node.js and no repository clone are needed**.
+example firmware, so **no Node.js and no repository clone are needed**. Linux users can take the
+AppImage or the deb from the same Releases page.
 
-Run your first project in 30 seconds: create a project (blink-led template) → import the example
-`blink.elf` from the "Firmware" panel at the top → press "Run"; the LED blinks with the firmware and
-the serial console prints `Hello ESP32`.
+Run your first project in 30 seconds: on first launch the welcome dialog offers **"Start the demo"** —
+one click creates a blink project under `Documents/BreadESP/demos` with an LED already wired to GPIO2,
+imports the bundled `blink.elf` and starts the simulation, so the LED blinks on the 3D board and the
+serial console prints `Hello ESP32`.
+
+Prefer to build it yourself? Choose **"I will build it myself"**, then create a project (blink-led
+template) → import the example `blink.elf` from the "Firmware" panel at the top → press "Run". The
+five-step guide in the canvas corner ticks each step as the real project state reaches it.
 
 ### Option 2: Run from source
 

@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to attach artifacts to (e.g. v0.2.2; empty = build only)'
+        description: 'Release tag to attach artifacts to (e.g. v0.3.0; empty = build only)'
         required: false
         default: ''
 
