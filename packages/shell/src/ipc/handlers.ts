@@ -11,6 +11,7 @@ import type { PeripheralManager } from '../peripherals/PeripheralManager.js';
 import type { PluginCatalog } from '../peripherals/PluginCatalog.js';
 import type { DBusChannel } from '../qemu/DBusChannel.js';
 import { resolveQemu } from '../qemu/resolveQemu.js';
+import { pushToRenderer } from './pushToRenderer.js';
 import { listExampleFirmware } from '../project/examples.js';
 import { DEFAULT_DEMO_ID, DEMO_DIR_ATTEMPTS, demoDirName, findDemo } from '../project/demo.js';
 
@@ -265,8 +266,12 @@ export async function registerIpcHandlers(deps: HandlerDeps): Promise<void> {
       filters: [{ name: 'ESP32 firmware', extensions: ['elf'] }],
       properties: ['openFile' as const],
     };
-    const result = deps.win !== undefined
-      ? await dialog.showOpenDialog(deps.win, options)
+    // A destroyed window cannot parent a dialog: passing one throws the same
+    // `Object has been destroyed` the push sites used to hit, so fall back to
+    // the unparented form instead of failing the import outright.
+    const parent = deps.win !== undefined && !deps.win.isDestroyed() ? deps.win : undefined;
+    const result = parent !== undefined
+      ? await dialog.showOpenDialog(parent, options)
       : await dialog.showOpenDialog(options);
     if (result.canceled || result.filePaths.length === 0) return null;
     return project.importFirmware(result.filePaths[0]);
@@ -328,16 +333,25 @@ export async function registerIpcHandlers(deps: HandlerDeps): Promise<void> {
   });
 
   // Forward peripheral snapshots to the renderer (Bridge -> UI, PRD §6.6).
-  peripherals.on('snapshot', (s: unknown) => deps.win?.webContents.send('per:snapshot', s));
-  qemu.on('status', (s: string) => deps.win?.webContents.send('sim:status', s));
-  qemu.on('speed', (f: number) => deps.win?.webContents.send('sim:speed', f));
-  qemu.on('uart', (s: string) => deps.win?.webContents.send('sim:uart', s));
+  //
+  // Every push goes through pushToRenderer, never `deps.win?.webContents.send`:
+  // `?.` only guards null/undefined, and reading `webContents` off a *destroyed*
+  // window throws `Object has been destroyed`. These events come from sources
+  // that outlive the window (the 30fps trailing-flush timer, QEMU/GDB child
+  // processes), so closing the window mid-simulation turned that throw into an
+  // uncaught main-process exception — a blocking error dialog, one per in-flight
+  // snapshot, which the user could not get out of. Dropping the push once the
+  // renderer is gone is correct: there is nobody left to inform.
+  peripherals.on('snapshot', (s: unknown) => { pushToRenderer(deps.win, 'per:snapshot', s); });
+  qemu.on('status', (s: string) => { pushToRenderer(deps.win, 'sim:status', s); });
+  qemu.on('speed', (f: number) => { pushToRenderer(deps.win, 'sim:speed', f); });
+  qemu.on('uart', (s: string) => { pushToRenderer(deps.win, 'sim:uart', s); });
   // QemuRunner only emits 'error' when listened for; subscribing here also
   // keeps the message out of the 'log' fallback (dev-plan task P1.1).
-  qemu.on('error', (err: Error) => deps.win?.webContents.send('sim:error', err.message));
+  qemu.on('error', (err: Error) => { pushToRenderer(deps.win, 'sim:error', err.message); });
   // Debugger stop/run/exit pushes (dev-plan task P1.9): async stops (breakpoint
   // hits, step ends) update the panel without a renderer poll.
-  gdb.on('stopped', (info: unknown) => deps.win?.webContents.send('dbg:stopped', info));
-  gdb.on('running', () => deps.win?.webContents.send('dbg:running'));
-  gdb.on('exit', (code: number) => deps.win?.webContents.send('dbg:exit', code));
+  gdb.on('stopped', (info: unknown) => { pushToRenderer(deps.win, 'dbg:stopped', info); });
+  gdb.on('running', () => { pushToRenderer(deps.win, 'dbg:running'); });
+  gdb.on('exit', (code: number) => { pushToRenderer(deps.win, 'dbg:exit', code); });
 }

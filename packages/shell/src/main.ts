@@ -11,6 +11,9 @@ import { PeripheralManager } from './peripherals/PeripheralManager.js';
 import { PluginCatalog } from './peripherals/PluginCatalog.js';
 import { registerBuiltins } from '@breadesp/peripherals';
 
+/** Upper bound for teardown before the quit is forced through anyway. */
+const TEARDOWN_TIMEOUT_MS = 3000;
+
 async function bootstrap() {
   // Singletons shared across IPC handlers.
   registerBuiltins();
@@ -58,6 +61,44 @@ async function bootstrap() {
   } else {
     await win.loadFile(join(__dirname, '../../ui/dist/index.html'));
   }
+
+  // PRD §4.7 — teardown. Nothing here used to run on quit: QEMU and GDB child
+  // processes, the DBus listener and PeripheralManager's 30fps trailing-flush
+  // timers all outlived the window. Closing the app mid-simulation therefore
+  // left an orphan QEMU holding the firmware, and kept pushing snapshots at a
+  // destroyed renderer — an uncaught main-process exception per in-flight
+  // snapshot, i.e. a stream of blocking error dialogs the user could not
+  // dismiss. pushToRenderer now drops those pushes; this stops producing them.
+  //
+  // Idempotent: `before-quit` can fire more than once (a second quit request
+  // while the first teardown is still awaiting), and `window-all-closed`
+  // overlaps with it. The first call owns the work; later calls await it.
+  let teardown: Promise<void> | undefined;
+  const shutdown = (): Promise<void> => {
+    teardown ??= (async () => {
+      // Stop the producers first so nothing new is emitted while we tear down.
+      await Promise.allSettled([qemu.stop(), gdb.stop()]);
+      // Cancels armed trailing-flush timers and disposes every model (the mic's
+      // capture interval included).
+      peripherals.dispose();
+      await dbus.close().catch(() => {});
+    })();
+    return teardown;
+  };
+
+  // Closing the last window quits on Windows/Linux; without this the app would
+  // linger in the background with QEMU still running.
+  app.on('window-all-closed', () => { app.quit(); });
+
+  app.on('before-quit', (event) => {
+    if (teardown !== undefined) return; // already tearing down: let this quit through
+    // Hold the quit until teardown finishes, then re-issue it. Bounded so a
+    // wedged QEMU/GDB can never make the app unquittable — that is the very
+    // failure this fix exists to remove.
+    event.preventDefault();
+    const guard = new Promise<void>((resolve) => { setTimeout(resolve, TEARDOWN_TIMEOUT_MS); });
+    void Promise.race([shutdown(), guard]).then(() => { app.quit(); });
+  });
 }
 
 bootstrap().catch((err) => { console.error(err); process.exit(1); });
