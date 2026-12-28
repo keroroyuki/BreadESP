@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), adhering to [Se
 
 ## [Unreleased]
 
+### Changed
+- docs: refresh the six tutorials (zh + en) and the architecture reference (new §8.2) for the v0.3.0 workbench — first-run welcome dialog and one-click demo, five-step state-driven guide, TopBar groups and collapsible panels, 2D/3D canvas controls, three-section firmware popover, Properties/Debug segments and debugger flows, 3D-operable input parts, and the renamed Peripheral catalog. Leftover Chinese comments in the English tutorials were cleaned up.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

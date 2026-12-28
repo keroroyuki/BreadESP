@@ -5,40 +5,61 @@ description: Create a project, wire the canvas, import firmware, start the simul
 
 # 02 · First Project: A Lit LED
 
-> Goal: build a `.breadesp` project from scratch and use the golden firmware `blink.elf` to make the LED on the canvas
-> follow GPIO2 toggling. About 10 minutes.
+> Goal: build a `.breadesp` project from scratch and use the golden firmware `blink.elf` to make the LED on the
+> breadboard follow GPIO2 toggling. About 10 minutes.
+
+## 0. Faster path: the one-click demo
+
+If this is your first launch of BreadESP, a **welcome dialog** appears in the middle of the window. Click **"Start the demo"**: BreadESP creates a blink demo project under `Documents / BreadESP / demos` with the wiring already done (LED on GPIO2), imports the bundled `blink.elf`, and starts the simulation — no path to type. Within seconds the LED blinks on the 3D breadboard and the serial console prints `Hello ESP32`.
+
+To build everything yourself from scratch, click **"I will build it myself"** or just follow the steps below.
 
 ## 1. Create a project
 
-1. In the directory input box on the top bar, enter the path of an **empty directory** (e.g. `D:\demo\my-first.breadesp`).
-2. Click **New** and choose in the project wizard:
+1. In the project directory field on the top bar, enter the path of an **empty directory** (e.g. `D:\demo\my-first.breadesp`).
+2. Click **New** and confirm in the "New Project" dialog:
+   - **Project directory**: prefilled from the top bar field, and editable here;
    - **Chip**: `esp32` (you can also choose `esp32s3` / `esp32c3` / `esp32c6`);
-   - **Template**: `blink-led` (automatically generates one LED instance and pre-wires it to `mcu.GPIO2`).
-3. Click Create. The wizard writes four files to disk (PRD §F-PROJ-1):
+   - **Template**: **Blink LED** (`blink-led`, generates one LED instance pre-wired to `mcu.GPIO2`;
+     "Empty project" and "SSD1306 OLED (I2C)" are also available).
+3. Click **Create**. The wizard writes four files to disk (PRD §F-PROJ-1):
 
 ```
 my-first.breadesp/
-├── firmware.elf   # 固件（下一步导入）
-├── netlist.json   # 逻辑半区：外设实例 + 连线
-├── layout.json    # 视觉半区：画布坐标
+├── firmware.elf   # firmware (imported in the next step)
+├── netlist.json   # logic half: peripheral instances + wires
+├── layout.json    # visual half: canvas coordinates
 └── meta.json      # {version, createdAt, updatedAt, chip, external?}
 ```
 
-> The netlist and the layout are strictly separated (PRD §F-BB-4): moving a node only changes `layout.json`, wiring only changes
-> `netlist.json`, and the two halves are validated separately when saving.
+> The netlist and the layout are strictly separated (PRD §F-BB-4): moving a node only changes `layout.json`, wiring only
+> changes `netlist.json`, and the two halves are validated separately when saving.
 
-## 2. Get to know the canvas
+Once the project exists, the **Getting started** guide in the top-right corner of the canvas ticks "Create or open a project" — every following step ticks from real project state too (there is no "next" button).
 
-- The **MCU node** pinned on the left exposes the available GPIOs of the selected chip (on ESP32, 6-11/20/24/28-31
-  are occupied by flash or do not exist, so they are not shown).
-- Drag a part from the Palette onto the canvas to create an instance; click a part pin dot and then an MCU pin dot to wire them
-  (Esc or clicking empty space cancels); select a wire and click it again or press Delete to remove it.
-- The template has already wired `led-1.A → mcu.GPIO2` for you; you can also delete it and re-wire it for practice.
+## 2. Get to know the canvas (2D / 3D)
+
+The **2D / 3D** switch on the right of the "Circuit workbench" header changes the view at any time; **3D is the default**. Both views share the same netlist and layout, and behave the same way:
+
+- **MCU**: in 2D it is the MCU node fixed on the left of the canvas; in 3D it is an ESP32 dev board model on the breadboard. Both expose only the usable GPIOs of the selected chip (on ESP32, 6-11/20/24/28-31 are occupied by flash or do not exist, so they are not shown).
+- **Add parts**: click a part in the **Parts library** (with a search box) on the left and it lands on the breadboard; or drag it to a specific spot.
+- **Wiring**: click one pin dot of a part and then an MCU GPIO pin dot (Esc or clicking empty space cancels). In 3D you can click the part pins and the dev-board pads directly as well.
+- **Delete and move**: select a part or wire and press Delete; in 3D drag a part to move it (it snaps to the grid), same in 2D. Clicking a selected wire a second time also deletes it.
+- **Move the view**:
+  - 3D: drag empty space to orbit, wheel to zoom, right-drag to pan; the controls in the bottom-right corner offer zoom in / zoom out, top view and reset 3D view.
+  - 2D: the wheel zooms around the pointer (25%–300%) and dragging empty space pans; the − / percentage / + controls and the reset-view button in the bottom-right corner adjust the zoom.
+
+The template has already wired `led-1.A → mcu.GPIO2` for you; you can also delete it and re-wire it for practice. Once a wire exists, the guide panel ticks "Wire the part up" automatically.
 
 ## 3. Import firmware
 
-Copy the compiled ELF into the project: the action next to the directory box on the top bar imports the ELF as the project's `firmware.elf`
-(before importing, it passes the architecture validation gate `[BB-101]`: esp32/s3 require an Xtensa ELF, c3/c6 require a RISC-V ELF).
+The **Firmware** panel on the top bar is the single place for firmware, split into three sections:
+
+- **Loaded firmware**: the ELF already imported into the project;
+- **External project**: link a PlatformIO / ESP-IDF project directory so BreadESP auto-discovers `build/*.elf` (PRD §F-PROJ-3);
+- **Example firmware (bundled golden fixtures)**: example firmware available for the current chip; click **Import example** to copy one into the project's `firmware.elf`.
+
+You can also click **Import .elf file…** to pick your own build output (it passes the architecture validation gate `[BB-101]`: esp32/s3 require an Xtensa ELF, c3/c6 require a RISC-V ELF).
 
 If you do not have a ready-made firmware, use the golden firmware shipped with the repository:
 
@@ -49,33 +70,28 @@ packages/sim-core/fixtures/blink.elf
 It is deterministically generated by `scripts/make-blink-elf.mjs`: UART0 prints `Hello ESP32`, and then it toggles GPIO2 at a
 fixed tempo (it also carries DWARF4 debug symbols, so it can be used directly with the [debugging tutorial](03-debugging.md)).
 
-> Using your own project works too — a PlatformIO/ESP-IDF project can be linked as a whole, letting BreadESP auto-discover
-> `build/*.elf` (PRD §F-PROJ-3, the External firmware panel on the top bar).
-
 ## 4. Start the simulation
 
-Click **Start** on the top bar. Within a few seconds you should see:
+Click **Run** (the green play button) on the top bar. Within a few seconds you should see:
 
-- **The LED node on the canvas light up and go dark with GPIO2** (the model receives the `gpio` transaction → emits a `level` snapshot → the canvas lights up);
-- The **SerialConsole** at the bottom prints `Hello ESP32`;
-- The top-bar status becomes `sim: running`.
+- **The LED on the breadboard light up and go dark with GPIO2** (the model receives the `gpio` transaction → emits a `level` snapshot → the canvas lights up; in 3D the LED dome glows);
+- The **Serial** panel at the bottom prints `Hello ESP32`;
+- The top-bar status becomes **running**, and the "Run the simulation" step ticks (once all 5/5 are done the guide disappears on its own).
 
-The simulation control bar supports **Pause/Resume/Reset** and a **0.1x–10x** rate: when playing slowly, the virtual clock is throttled,
-and the LED blinks more slowly on screen according to the rate (PRD §F-SIM-2).
+After starting, the primary button becomes **Pause / Resume**, and the reset icon next to it resets the simulation. The **speed** dropdown supports 0.1x–10x: when playing slowly, the virtual clock is throttled and the LED blinks more slowly on screen according to the rate (PRD §F-SIM-2). Clicking Run before importing firmware prompts you to import a `.elf` in the Firmware panel first.
 
 ## 5. Bidirectional serial
 
-The input box below the SerialConsole can inject UART input into the firmware (Enter sends, and the line ends with `\n`).
+The input box below the **Serial** panel can inject UART input into the firmware (Enter sends, and the line ends with `\n`).
 The accompanying golden firmware `uart-echo.elf` echoes each received line as `ECHO: <line>` — import it to
 verify the input path (PRD §F-SER-2).
 
 ## 6. Save and reopen
 
-**Save** writes `netlist.json` + `layout.json` to disk; after closing the app, use **Open** to reopen the directory,
-and the parts, wiring, coordinates, and chip model on the canvas are restored exactly (round-trip consistency is an acceptance item in the repository tests).
+Click **Save** on the top bar to write `netlist.json` + `layout.json` to disk; **Save as** and **Close** live in the "⋯" menu. After closing the app, use **Open** to reopen the directory, and the parts, wiring, coordinates, and chip model on the canvas are restored exactly (round-trip consistency is an acceptance item in the repository tests).
 
 ## Next steps
 
 - [03 · Debugging Workflow](03-debugging.md): breakpoints, stepping, variables, conditional breakpoints, and watchpoints.
-- [04 · Built-in Peripherals Reference](04-peripherals.md): all parts such as OLED, TFT, buzzer, speaker, and microphone.
+- [04 · Built-in Peripherals Reference](04-peripherals.md): all parts such as OLED, TFT, buzzer, speaker, and microphone, plus how to operate buttons, knobs, and the microphone right inside the 3D view.
 - For details of the project file format, see [Architecture Deep Dive §9](../architecture.md) (project persistence).

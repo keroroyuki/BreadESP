@@ -19,20 +19,25 @@ description: GDB debugging panel: breakpoints, stepping, variables and registers
 
 ## 1. Attach the debugger
 
-1. Open the project from [the previous tutorial](02-first-project.md) (`blink.elf` already imported), click **Start**,
-   or just keep the `loaded` state.
-2. In the **Inspector** panel on the right, click **Connect** (`dbg:connect` attaches lazily — the stub port and
+1. Open the project from [the previous tutorial](02-first-project.md) (`blink.elf` already imported), click **Run** on the top bar
+   (or pause the simulation after it has loaded).
+2. Switch the right-hand panel to the **Debug** segment (**Properties | Debug**) and click **Attach** (`dbg:connect` attaches lazily — the stub port and
    firmware path are remembered by the main process, so the renderer process does not need to care).
-3. State machine: `detached → attached ⇄ running`; asynchronous stops are pushed to the panel via `dbg:stopped`.
+3. State machine: not attached → connecting → stopped ⇄ running; asynchronous stops are pushed to the panel via `dbg:stopped`,
+   and a "stopped: reason @ function" notice appears above the controls. Click **Detach** to disconnect.
 
 ## 2. Breakpoints and stepping
 
-- **Function breakpoints**: enter `app_main` in the Breakpoints area and add it — GDB/MI `-break-insert`
+The debug panel is laid out in the order of a debugging session: connect → run controls → breakpoints → watchpoints →
+watch / variables / registers.
+
+- **Function breakpoints**: enter `app_main` (the default) in the **Breakpoints** input and click **Set** — GDB/MI `-break-insert`
   resolves the symbol and lands on the function entry address.
 - **Address breakpoints**: addresses of the form `*0x4008....` are supported as well.
-- **Stepping**: `Step` (step in, instruction-level `-exec-step-instruction`), `Step over`,
-  `Continue`. When stopped at a breakpoint, the panel shows the stopped frame (function name/address).
-- The breakpoint list supports deleting a single breakpoint and clearing all of them.
+- **Stepping**: **Continue** (`-exec-continue`), **Step In** (instruction-level `-exec-step-instruction`),
+  **Step Over**. When stopped at a breakpoint, the panel shows the stopped frame (function name/address).
+- The trash button on each breakpoint removes it, and **Clear** removes all of them; the breakpoint list shows
+  `if (...)` and the `watch` marker inline.
 
 > `blink.elf` ships hand-built DWARF4 debug information: `app_main`'s local variables live in registers,
 > while the global variable `led_state` lives in memory — both kinds of locations can be read for real.
@@ -41,24 +46,28 @@ description: GDB debugging panel: breakpoints, stepping, variables and registers
 
 When stopped, the panel refreshes automatically:
 
-- **Locals**: the current frame's local variables from `-stack-list-variables --simple-values`;
+- **Variables**: the current frame's local variables and arguments from `-stack-list-variables --simple-values`;
 - **Registers**: the full register set paired from `-data-list-register-names/values`;
-- **Watch**: enter any expression (e.g. `led_state`) to evaluate it via `-data-evaluate-expression`.
+- **Watch (globals/expressions)**: enter any expression (e.g. `led_state`) to evaluate it via
+  `-data-evaluate-expression`; results appear in a list below the input.
 
 ## 4. Conditional breakpoints and watchpoints (P4.4)
 
-- **Conditional breakpoints**: fill in an **If** expression when adding a breakpoint (e.g. `led_state == 1`), or
-  set/clear a condition on an existing breakpoint (GDB/MI `-break-condition`).
-- **Watchpoints**: enter an expression in the Watchpoints area and choose the `write` (default)/`read`/`access` mode
-  (`-break-watch [-r|-a]`). When a data change hits, it stops as a `watchpoint-trigger` and reaches the panel
+- **Conditional breakpoints**: fill in a **condition** expression (e.g. `led_state == 1`) in the second input of the
+  Breakpoints area (placeholder "condition (e.g. remaining == 0)") and click **If** or press Enter — this creates a
+  conditional breakpoint at the location in the first input (a symbol or address) (GDB/MI `-break-insert -c` /
+  `-break-condition`).
+- **Watchpoints**: enter an expression (e.g. `led_state`) in the Watchpoints area, choose the `write` (default)/`read`/`access` mode
+  in the dropdown, and click **Add** (`-break-watch [-r|-a]`). When a data change hits, it stops as a `watchpoint-trigger` and reaches the panel
   through the same `dbg:stopped` push.
-- The breakpoint list shows `if (...)` and the `watch` marker inline.
+- Watchpoints and breakpoints share one list, distinguished by the `watch` marker.
 
 ## 5. Relationship with simulation controls
 
-- Execution control belongs to GDB: `Continue` is `-exec-continue` (the stub resumes the vCPU), not QMP `cont`.
-- When no debugger is attached, the top-bar `Step` is unavailable (`[BB-105]` prompts you to connect first); once attached, `sim:step`
-  routes to instruction-level stepping (PRD §F-SIM-1).
+- Execution control belongs to GDB: **Continue** is `-exec-continue` (the stub resumes the vCPU), not QMP `cont`.
+- Single-stepping is driven by the debug panel's **Step In** / **Step Over** buttons (`dbg:*` IPC); these buttons are unavailable while no
+  debugger is attached. The lower-level `sim:step` channel likewise requires the debugger to be attached (otherwise it reports `[BB-105]`,
+  PRD §F-SIM-1).
 - Do not use the UI speed control/pause and DAP debugging on the same VM at the same time (the stop-and-go state will tear; see
   the [DAP adapter guide](../dap.md)).
 
