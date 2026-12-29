@@ -33,7 +33,7 @@ node packages/shell/dist/debugger/dap/cli.js --port 4711
   "version": "0.2.0",
   "configurations": [
     {
-      "type": "gdb",           // 任意能说裸 DAP 的调试扩展
+      "type": "gdb",           // any debug extension that speaks raw DAP
       "request": "attach",
       "debugServer": 4711,
       "name": "BreadESP (socket)"

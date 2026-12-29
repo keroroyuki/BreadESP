@@ -19,20 +19,25 @@ description: GDB 调试面板：断点、单步、变量与寄存器、条件断
 
 ## 1. 附着调试器
 
-1. 打开 [上一篇](02-first-project.md) 的工程（`blink.elf` 已导入），点 **Start**
-   或直接保持 `loaded` 状态。
-2. 在右侧 **Inspector** 面板点 **Connect**（`dbg:connect` 惰性附着——stub 端口与
-   固件路径由主进程记忆，渲染进程无需关心）。
-3. 状态机：`detached → attached ⇄ running`；异步停止经 `dbg:stopped` 推送到面板。
+1. 打开 [上一篇](02-first-project.md) 的工程（`blink.elf` 已导入），点顶栏 **运行**
+   （或在仿真加载后暂停）。
+2. 在右侧面板顶部切到 **调试** 分段（**属性 | 调试**），点 **附加**（`dbg:connect`
+   惰性附着——stub 端口与固件路径由主进程记忆，渲染进程无需关心）。
+3. 状态机：未连接 → 连接中 → 已暂停 ⇄ 运行中；异步停止经 `dbg:stopped` 推送到面板，
+   停止时面板上方会显示一条「已停止：原因 @ 函数」提示。点 **分离** 断开调试器。
 
 ## 2. 断点与单步
 
-- **函数断点**：在 Breakpoints 区输入 `app_main` 并添加——GDB/MI `-break-insert`
-  会解析符号并落到函数入口地址。
+调试面板自上而下按一次调试会话的顺序排布：连接 → 运行控制 → 断点 → 观察点 →
+监视 / 变量 / 寄存器。
+
+- **函数断点**：在 **断点** 区的输入框里填 `app_main`（默认值）并点 **设置**——
+  GDB/MI `-break-insert` 会解析符号并落到函数入口地址。
 - **地址断点**：输入 `*0x4008....` 形式的地址同样支持。
-- **单步**：`Step`（进入，指令级 `-exec-step-instruction`）、`Step over`、
-  `Continue`。停在断点上时面板显示停止帧（函数名/地址）。
-- 断点列表支持删除单个、清空全部。
+- **单步**：**继续**（`-exec-continue`）、**单步进入**（指令级
+  `-exec-step-instruction`）、**单步跳过**。停在断点上时面板显示停止帧（函数名/地址）。
+- 每条断点右侧的垃圾桶按钮删除单个断点，**清除** 清空全部；断点列表内联显示
+  `if (...)` 与 `watch` 标记。
 
 > `blink.elf` 自带手工构建的 DWARF4 调试信息：`app_main` 的局部变量在寄存器里，
 > 全局变量 `led_state` 在内存里——两类位置都能真实读到。
@@ -41,24 +46,28 @@ description: GDB 调试面板：断点、单步、变量与寄存器、条件断
 
 停止时面板自动刷新：
 
-- **Locals**：`-stack-list-variables --simple-values` 的当前帧局部变量；
-- **Registers**：`-data-list-register-names/values` 配对的完整寄存器组；
-- **Watch**：输入任意表达式（如 `led_state`）经 `-data-evaluate-expression` 求值。
+- **变量**：`-stack-list-variables --simple-values` 的当前帧局部变量与参数；
+- **寄存器**：`-data-list-register-names/values` 配对的完整寄存器组；
+- **监视（全局/表达式）**：输入任意表达式（如 `led_state`）经
+  `-data-evaluate-expression` 求值，结果显示在输入框下方的列表里。
 
 ## 4. 条件断点与观察点（P4.4）
 
-- **条件断点**：添加断点时填 **If** 表达式（如 `led_state == 1`），或对既有断点
-  设置/清空条件（GDB/MI `-break-condition`）。
-- **观察点**：Watchpoints 区输入表达式，选 `write`（默认）/`read`/`access` 模式
-  （`-break-watch [-r|-a]`）。数据变化命中时以 `watchpoint-trigger` 停止，经同一条
-  `dbg:stopped` 推送到达面板。
-- 断点列表内联显示 `if (...)` 与 `watch` 标记。
+- **条件断点**：在 **断点** 区第二个输入框（占位提示「条件（如 remaining == 0）」）填
+  **条件** 表达式（如 `led_state == 1`），点 **条件** 或按回车——它会以第一个输入框
+  中的位置（符号或地址）创建一个带条件的断点（GDB/MI `-break-insert -c` /
+  `-break-condition`）。
+- **观察点**：在 **观察点** 区输入表达式（如 `led_state`），在下拉里选 `write`（默认）/
+  `read`/`access` 模式（`-break-watch [-r|-a]`），点 **添加**。数据变化命中时以
+  `watchpoint-trigger` 停止，经同一条 `dbg:stopped` 推送到达面板。
+- 观察点与断点共用同一个断点列表，`watch` 标记区分二者。
 
 ## 5. 与仿真控制的关系
 
-- 执行控制归 GDB：`Continue` 是 `-exec-continue`（stub 恢复 vCPU），不是 QMP `cont`。
-- 未附着调试器时顶栏 `Step` 不可用（`[BB-105]` 提示先连接）；附着后 `sim:step`
-  路由到指令级单步（PRD §F-SIM-1）。
+- 执行控制归 GDB：**继续** 是 `-exec-continue`（stub 恢复 vCPU），不是 QMP `cont`。
+- 单步由调试面板的 **单步进入** / **单步跳过** 驱动（`dbg:*` IPC）；未附着调试器时这些
+  按钮不可用。底层的 `sim:step` 通道同样要求先附加调试器（否则报 `[BB-105]`，
+  PRD §F-SIM-1）。
 - 不要对同一 VM 同时用 UI 调速/暂停与 DAP 调试（停走状态会撕裂，见
   [DAP 适配器指南](../dap.md)）。
 

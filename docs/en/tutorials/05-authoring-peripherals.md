@@ -12,7 +12,7 @@ description: Generate a peripheral package with the scaffold, implement the mode
 
 ```bash
 pnpm create-peripheral acme-lamp --description "Demo level indicator"
-# 选项：--display-name <文本>  --description <文本>  --into <父目录>
+# options: --display-name <text>  --description <text>  --into <parent dir>
 ```
 
 `--into` points to the root of the local peripheral directory (`~/.breadesp/peripherals/`, or the environment variable
@@ -34,14 +34,14 @@ The model implements `Peripheral` (PRD §6.2):
 
 ```js
 class AcmeLamp {
-  // kind / instanceId 是只读标识
+  // kind / instanceId are read-only identifiers
   constructor(id, ctx) { this.instanceId = id; this.ctx = ctx; this.level = 0; }
   onTransaction(tx) {
     if (tx.kind !== 'gpio' || tx.dir !== 'write') return;
     this.level = tx.data[0] ? 1 : 0;
     this.ctx.emitSnapshot({ instanceId: this.instanceId, type: 'level', payload: { level: this.level } });
   }
-  dispose() {} // 可选：释放定时器/订阅
+  dispose() {} // optional: release timers/subscriptions
 }
 ```
 
@@ -60,11 +60,11 @@ Key points:
 ## 3. Loading from a local directory (offline market)
 
 1. Put the package directory into `~/.breadesp/peripherals/` (or generate it there directly with `--into`).
-2. Open the app and click Rescan in the **Peripheral catalog** panel on the left — the package appears with the `ready` state
+2. Open the app and click **Rescan** in the **Peripheral catalog** panel on the left — the package appears with the `ready` state
    (a bad manifest/bad entry degrades to `invalid` and lists all problems; an SDK major that is too new is marked `incompatible`).
 3. Click **Load**: the Bridge dynamically imports the entry module, and after successful registration the metadata is mirrored back to the renderer process —
-   **the new part appears in the palette and on the canvas immediately, with no UI code at all**.
-4. Drag it onto the canvas, wire it, and run firmware — transactions are routed to the model through exactly the same generic path as built-in peripherals.
+   **the new part appears in the parts library and on the canvas immediately, with no UI code at all** (available in both 2D and 3D views).
+4. Click the new part in the library (or drag it onto the breadboard), wire it, and run firmware — transactions are routed to the model through exactly the same generic path as built-in peripherals.
 
 Loading semantics: explicitly triggered (a directory outside the scan reports `[BB-224]`); an entry that registers no kind or fails to execute
 reports `[BB-223]` and rolls back partial registrations; loading the same directory again is idempotent; after fixing files you can retry directly;

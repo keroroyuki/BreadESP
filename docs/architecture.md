@@ -327,7 +327,7 @@ badge→Radix Popover | 仿真控制含撤销/重做 | 语言切换 + `?` 快捷
 header + 三条堆叠工具栏；左列为 Palette（带搜索过滤）+ 外设目录；中央画布；
 底部为 BottomDock（serial/scope/screen/wavegen 四仪器面板，可折叠、逐面板开关、
 localStorage 持久化）；全局 ToastHost 叠加反馈。文案中英双语（i18n 字典，
-`document.documentElement.lang` 随 locale）。
+`document.documentElement.lang` 随 locale）。v0.3.0 对工作台与首跑引导的收敛见 §8.2。
 
 ### 8.1 3D 视图（2026-10-23，`components/Breadboard3D/`）
 
@@ -348,6 +348,35 @@ localStorage 持久化）；全局 ToastHost 叠加反馈。文案中英双语�
   故锁 React 18 分支）；3D 单独成 chunk，2D 会话不解析该代码（Vite `chunkSizeWarningLimit` 注释说明原因）。
 - **验证**：`boardSpace` / `modelCatalog` / `pinRows3d` / `wiringFlow` / `wiring3dStore` 均为纯逻辑并被单测覆盖；
   视觉与交互在 Electron 中用合成输入验收（面板拖入、拖拽吸附、引脚连线、连线删除、Delete、2D 回归）。
+
+### 8.2 工作台框架与首跑引导（v0.3.0）
+
+v0.3.0 把控件收敛到共享语汇（`ui/Button`、`ui/Icon`、`ui/Select` 与 `bb-*` 设计 token），在
+其上重排顶栏与面板，并加入首次启动引导：
+
+- **顶栏分组（`components/TopBar/`）**：`ProjectGroup`（目录输入框 + 新建/打开/保存；另存为、
+  关闭收进「⋯」菜单，用 Radix Popover）、`FirmwareGroup`（当前固件 / 外部工程 / 内置示例
+  三段式 Popover）、`SimGroup`（撤销/重做、运行/暂停/继续、重置、速度 0.1x–10x）；最右侧为
+  左/右面板开关、`HelpDialog` 与 `LangToggle`（中文 / English）。
+- **可折叠面板**：左列元件库与右列面板可由顶栏整体显示/隐藏；元件库支持搜索与单击即添加
+  （亦可拖入画布）；右列 `RightPanel` 是「属性 | 调试」分段控件（调试页 `forceMount` 保留
+  输入状态）；底部 `BottomDock` 四仪器面板可折叠、逐面板开关并持久化到 localStorage。
+- **首跑引导（`components/Welcome/`、`components/Guide/`）**：
+  - `welcomeState.ts` 纯规则：`shouldShowWelcome({ dir, onboarding })` 只在冷启动（未打开工程
+    且未点过「我自己搭」）时为真；关闭状态存于 `localStorage['breadesp.onboarding.v1']`
+    （`{v, dismissed, guideDismissed}`，缺失/损坏降级为未关闭）。`demoErrorHint` 按 Bridge
+    错误码 `[BB-100]` / `[BB-101]` 映射为「缺 QEMU / 固件不匹配 / 通用」三类下一步提示。
+  - `WelcomeDialog` 的「开始体验」调用 `proj:createDemo`（主进程选目录
+    `Documents/BreadESP/demos`、按 `blink-led` 模板建工程并导入内置 `blink.elf`），渲染进程
+    水合工程后直接 `runSimulation` 启动仿真；`onboardingStore` 统一持有两个关闭标记，欢迎
+    对话框与引导面板共享同一份持久化。
+  - `guideSteps.ts` 纯规则定义五步（project → part → wire → firmware → run）：`stepDone` 只看
+    真实工程状态（`run` 计 `running`/`paused`，不计 `loaded`）；`shouldShowEmptyGuide` 保证
+    空板引导与引导面板不同时出现；`GuidePanel` 挂在 `BreadboardHost` 上（2D/3D 共用一份），
+    可收起、可永久关闭，5/5 完成后自动消失。
+- **3D 可操作输入（`Breadboard3D/PartsLayer.tsx`）**：单击按键发出约 180ms 的短按；单击旋钮
+  经 `per:rotateKnob` 转一档（Shift 反向）；双击麦克风切换宿主机录音。右下角相机控件提供
+  放大/缩小、顶部视角与重置，左下角提示条列出全部手势。
 
 ## 9. 工程持久化（P1.8）
 
